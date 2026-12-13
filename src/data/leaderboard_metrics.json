@@ -1,0 +1,3109 @@
+{
+  "project_metadata": {
+    "track": "ft-gemma",
+    "partner_tracks": [
+      "white-circle",
+      "modal",
+      "lovable"
+    ],
+    "team_lead": "@JasonKrijgsman",
+    "base_model": "google/gemma-4-26B-A4B-it",
+    "base_model_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+    "halo_base_commit": "b33183caa566f75af85d7d9d71b53f28ac91bd47",
+    "halo_version": "1.3.0",
+    "halo_core_modifications": 0,
+    "closed_model_traces_used": 0,
+    "submitted_final_model": "wcmax-a6",
+    "locked_fallback_parent": "wcmax-a6",
+    "second_experiment_rl_model": "v8-stepb-pol-a32",
+    "third_experiment_verifier_model": "sft-gemma4-26b-a4b-patch-judge-r16"
+  },
+  "third_party_repositories": [
+    {
+      "repo": "0xku/kon",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/0xku/kon",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "42school/norminette",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/42school/norminette",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "AbhinavOmprakash/py-htminify",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/AbhinavOmprakash/py-htminify",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Backblaze/B2_Command_Line_Tool",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Backblaze/B2_Command_Line_Tool",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "CompML/PRTS",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/CompML/PRTS",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "CycloneDX/cyclonedx-buildroot",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/CycloneDX/cyclonedx-buildroot",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "DataDog/datadog-lambda-python",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/DataDog/datadog-lambda-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "DavidVujic/python-hiccup",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/DavidVujic/python-hiccup",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Dorthu/openapi3",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/Dorthu/openapi3",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "EliCDavis/AssociationEngine",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/EliCDavis/AssociationEngine",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Fraunhofer-AISEC/gallia",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/Fraunhofer-AISEC/gallia",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "HighDiceRoller/icepool",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/HighDiceRoller/icepool",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Jaded-Encoding-Thaumaturgy/vs-jetpack",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Jaded-Encoding-Thaumaturgy/vs-jetpack",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Lazarus-org/dj-notification-api",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Lazarus-org/dj-notification-api",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "MannLabs/alphapepttools",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/MannLabs/alphapepttools",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Mergifyio/alembic-git-revisions",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/Mergifyio/alembic-git-revisions",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "N-Wouda/ALNS",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/N-Wouda/ALNS",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Netflix-Skunkworks/service-capacity-modeling",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/Netflix-Skunkworks/service-capacity-modeling",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Nicoretti/crc",
+      "spdx_license": "BSD-2-Clause",
+      "github_url": "https://github.com/Nicoretti/crc",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "NorskRegnesentral/skchange",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/NorskRegnesentral/skchange",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Open-EO/openeo-python-client",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/Open-EO/openeo-python-client",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "OpenIDC/pyoidc",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/OpenIDC/pyoidc",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "OpenRarity/open-rarity",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/OpenRarity/open-rarity",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "PEtab-dev/libpetab-python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/PEtab-dev/libpetab-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Parquery/pylddwrap",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Parquery/pylddwrap",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "PennyLaneAI/pennylane",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/PennyLaneAI/pennylane",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Prateek-squadron/hyprconf2lua",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Prateek-squadron/hyprconf2lua",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "PyCQA/flake8",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/PyCQA/flake8",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "RockefellerArchiveCenter/rac_aspace",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/RockefellerArchiveCenter/rac_aspace",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "SKY-ALIN/telegram-text",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/SKY-ALIN/telegram-text",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Sage-Bionetworks/challengeutils",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/Sage-Bionetworks/challengeutils",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Senth/minecraft-mod-manager",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Senth/minecraft-mod-manager",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "SixTrack/pysixtrack",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/SixTrack/pysixtrack",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "SoCo/SoCo",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/SoCo/SoCo",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Spenhouet/confluence-markdown-exporter",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Spenhouet/confluence-markdown-exporter",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Sygic/sygic-maps-services-python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Sygic/sygic-maps-services-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Textualize/rich",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Textualize/rich",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "TousstNicolas/JLC2KiCad_lib",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/TousstNicolas/JLC2KiCad_lib",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Turbo87/aerofiles",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Turbo87/aerofiles",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "VowpalWabbit/coba",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/VowpalWabbit/coba",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Voyz/databay",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/Voyz/databay",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "Wortmeister-HQ/zahlwort2num",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/Wortmeister-HQ/zahlwort2num",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "acorg/dark-matter",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/acorg/dark-matter",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "adieyal/sd-dynamic-prompts",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/adieyal/sd-dynamic-prompts",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "adobe/himl",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/adobe/himl",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "ahnafnafee/songmirror",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/ahnafnafee/songmirror",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "alecthomas/voluptuous",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/alecthomas/voluptuous",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "amplitude/Amplitude-Python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/amplitude/Amplitude-Python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "annetutil/annet",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/annetutil/annet",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "argoproj-labs/hera",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/argoproj-labs/hera",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "astamminger/zotero-bibtize",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/astamminger/zotero-bibtize",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "aws-powertools/powertools-lambda-python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/aws-powertools/powertools-lambda-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "barbosa/clorox",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/barbosa/clorox",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "bcdev/xrlint",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/bcdev/xrlint",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "bee-san/pyWhat",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/bee-san/pyWhat",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "betcode-org/betfair",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/betcode-org/betfair",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "boschresearch/pylife",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/boschresearch/pylife",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "box/box-python-sdk",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/box/box-python-sdk",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "boxed/mutmut",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/boxed/mutmut",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "brightway-lca/brightway2-io",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/brightway-lca/brightway2-io",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "browser-history/browser-history",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/browser-history/browser-history",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "bsquizz/ocdeployer",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/bsquizz/ocdeployer",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "bugsnag/bugsnag-python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/bugsnag/bugsnag-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "byuccl/spydrnet",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/byuccl/spydrnet",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "cirrus-geo/cirrus-geo",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/cirrus-geo/cirrus-geo",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "citrusvanilla/tinyflux",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/citrusvanilla/tinyflux",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "cloudtools/awacs",
+      "spdx_license": "BSD-2-Clause",
+      "github_url": "https://github.com/cloudtools/awacs",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "clueboard/milc",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/clueboard/milc",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "coilmq/coilmq",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/coilmq/coilmq",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "colcon/colcon-core",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/colcon/colcon-core",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "con2/emrichen",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/con2/emrichen",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "conda/conda-verify",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/conda/conda-verify",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "cookieninja-generator/cookieninja",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/cookieninja-generator/cookieninja",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "couchbase/mcp-server-couchbase",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/couchbase/mcp-server-couchbase",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "couler-proj/couler",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/couler-proj/couler",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "craigjmidwinter/total-connect-client",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/craigjmidwinter/total-connect-client",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "csernazs/pytest-httpserver",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/csernazs/pytest-httpserver",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "cyclotruc/gitingest",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/cyclotruc/gitingest",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "dandi/dandi-cli",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/dandi/dandi-cli",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "databricks/databricks-sdk-py",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/databricks/databricks-sdk-py",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "deepset-ai/hayhooks",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/deepset-ai/hayhooks",
+      "used_in": "White Circle Forked Branch Showcase"
+    },
+    {
+      "repo": "destag/at-date",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/destag/at-date",
+      "used_in": "White Circle Forked Branch Showcase"
+    },
+    {
+      "repo": "dymmond/lilya",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/dymmond/lilya",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "encode/databases",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/encode/databases",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "encode/django-rest-framework",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/encode/django-rest-framework",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "eruvanos/openbrokerapi",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/eruvanos/openbrokerapi",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "ethereum/hexbytes",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/ethereum/hexbytes",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "executablebooks/markdown-it-py",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/executablebooks/markdown-it-py",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "executablebooks/mdit-py-plugins",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/executablebooks/mdit-py-plugins",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "executablebooks/sphinx-design",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/executablebooks/sphinx-design",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "fabfuel/ecs-deploy",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/fabfuel/ecs-deploy",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "fastapi/typer",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/fastapi/typer",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "fronzbot/blinkpy",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/fronzbot/blinkpy",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "gadomski/antimeridian",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/gadomski/antimeridian",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "gdsfactory/gdsfactory",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/gdsfactory/gdsfactory",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "genadijrazdorov/algograph",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/genadijrazdorov/algograph",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "google/langfun",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/google/langfun",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "gopythongo/aptly-api-client",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/gopythongo/aptly-api-client",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "harumiWeb/exstruct",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/harumiWeb/exstruct",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "holoviz/holonote",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/holoviz/holonote",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "hukkin/mdformat",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/hukkin/mdformat",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "ifixai-ai/iFixAi",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/ifixai-ai/iFixAi",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "iiif-prezi/iiif-prezi3",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/iiif-prezi/iiif-prezi3",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "ikalchev/HAP-python",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/ikalchev/HAP-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "imgix/imgix-python",
+      "spdx_license": "BSD-2-Clause",
+      "github_url": "https://github.com/imgix/imgix-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "inducer/pycparserext",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/inducer/pycparserext",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "infer-actively/pymdp",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/infer-actively/pymdp",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "iris-hep/qastle",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/iris-hep/qastle",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "jazzband/prettytable",
+      "spdx_license": "BSD-2-Clause",
+      "github_url": "https://github.com/jazzband/prettytable",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "jd/tenacity",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/jd/tenacity",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "jertel/elastalert2",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/jertel/elastalert2",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "joke2k/faker",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/joke2k/faker",
+      "used_in": "Hero Paired Replay (Practice 270 Run 1)"
+    },
+    {
+      "repo": "jombr/rnc2rng",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/jombr/rnc2rng",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "joshvillbrandt/wireless",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/joshvillbrandt/wireless",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "josuebrunel/pysxm",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/josuebrunel/pysxm",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "kako-nawao/ffconv",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/kako-nawao/ffconv",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "karlicoss/orgparse",
+      "spdx_license": "BSD-2-Clause",
+      "github_url": "https://github.com/karlicoss/orgparse",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "keithasaurus/koda",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/keithasaurus/koda",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "laixintao/iredis",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/laixintao/iredis",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "lebrice/SimpleParsing",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/lebrice/SimpleParsing",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "lepture/wenmode",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/lepture/wenmode",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "lightstep/lightstep-tracer-python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/lightstep/lightstep-tracer-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "litestar-org/litestar",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/litestar-org/litestar",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "litestar-org/polyfactory",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/litestar-org/polyfactory",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "lmc2179/bayesian_bootstrap",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/lmc2179/bayesian_bootstrap",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "luolingchun/flask-openapi",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/luolingchun/flask-openapi",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "m-lundberg/simple-pid",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/m-lundberg/simple-pid",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "mahmoud/boltons",
+      "spdx_license": "BSD-2-Clause",
+      "github_url": "https://github.com/mahmoud/boltons",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "malte-soe/dataclass-cli",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/malte-soe/dataclass-cli",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "mapbox/mapbox-sdk-py",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/mapbox/mapbox-sdk-py",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "materialsproject/custodian",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/materialsproject/custodian",
+      "used_in": "Hero Paired Replay (Practice 270 Run 1)"
+    },
+    {
+      "repo": "mattt/hype",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/mattt/hype",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "microsoft/electionguard-python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/microsoft/electionguard-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "miyuchina/mistletoe",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/miyuchina/mistletoe",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "mkdocstrings/griffe",
+      "spdx_license": "ISC",
+      "github_url": "https://github.com/mkdocstrings/griffe",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "model-bakers/model_bakery",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/model-bakers/model_bakery",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "mpdavis/python-jose",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/mpdavis/python-jose",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "mrwilson/adr-viewer",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/mrwilson/adr-viewer",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "mtgjson/mtgjson",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/mtgjson/mtgjson",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "nickw444/nessclient",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/nickw444/nessclient",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "niedakh/pqdm",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/niedakh/pqdm",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "nschloe/matplotx",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/nschloe/matplotx",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "oasis-open/cti-taxii-client",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/oasis-open/cti-taxii-client",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "oduwsdl/MementoEmbed",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/oduwsdl/MementoEmbed",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "openweave/cirque",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/openweave/cirque",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "osantana/dicteval",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/osantana/dicteval",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "p1c2u/jsonschema-path",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/p1c2u/jsonschema-path",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "package-url/packageurl-python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/package-url/packageurl-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "pallets-eco/flask-wtf",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/pallets-eco/flask-wtf",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "pallets/click",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/pallets/click",
+      "used_in": "Hero Paired Replay (Practice 270 Run 1)"
+    },
+    {
+      "repo": "pallets/flask",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/pallets/flask",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "parea-ai/parea-sdk-py",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/parea-ai/parea-sdk-py",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "pasqal-io/pasqal-cloud",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/pasqal-io/pasqal-cloud",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "patterns-app/patterns-devkit",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/patterns-app/patterns-devkit",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "peter-wangxu/persist-queue",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/peter-wangxu/persist-queue",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "pipxproject/pipx",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/pipxproject/pipx",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "pmateusz/meatie",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/pmateusz/meatie",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "pseudonym117/Riot-Watcher",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/pseudonym117/Riot-Watcher",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "psf/pyperf",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/psf/pyperf",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "py-pdf/PyPDF2",
+      "spdx_license": "BSD-2-Clause",
+      "github_url": "https://github.com/py-pdf/PyPDF2",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "pyRiemann/pyRiemann",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/pyRiemann/pyRiemann",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "pydantic/pydantic-settings",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/pydantic/pydantic-settings",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "pyparsing/pyparsing",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/pyparsing/pyparsing",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "python-humanize/humanize",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/python-humanize/humanize",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "python-poetry/tomlkit",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/python-poetry/tomlkit",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "python-rope/pylsp-rope",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/python-rope/pylsp-rope",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "python-tap/pytest-tap",
+      "spdx_license": "BSD-2-Clause",
+      "github_url": "https://github.com/python-tap/pytest-tap",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "qualcomm/PatchWise",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/qualcomm/PatchWise",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "rasbt/mlxtend",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/rasbt/mlxtend",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "rayokota/jsonata-python",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/rayokota/jsonata-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "readthedocs/sphinx-autoapi",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/readthedocs/sphinx-autoapi",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "realpython/codetiming",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/realpython/codetiming",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "richardkiss/pycoin",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/richardkiss/pycoin",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "root-11/graph-theory",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/root-11/graph-theory",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "ryanking13/SRT",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/ryanking13/SRT",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "sassoftware/viya4-ark",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/sassoftware/viya4-ark",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "schuderer/mllaunchpad",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/schuderer/mllaunchpad",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "scientific-python/docstub",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/scientific-python/docstub",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "scrapinghub/number-parser",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/scrapinghub/number-parser",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "scrapinghub/price-parser",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/scrapinghub/price-parser",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "scrapy/parsel",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/scrapy/parsel",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "seung-lab/cloud-volume",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/seung-lab/cloud-volume",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "shenxiangzhuang/zhplot",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/shenxiangzhuang/zhplot",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "signalbot-org/signalbot",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/signalbot-org/signalbot",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "signalfx/splunk-otel-python",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/signalfx/splunk-otel-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "simonw/sqlite-utils",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/simonw/sqlite-utils",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "sirixdb/sirix-python-client",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/sirixdb/sirix-python-client",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "smarr/ReBench",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/smarr/ReBench",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "socialwifi/jsonapi-requests",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/socialwifi/jsonapi-requests",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "spendright/msd",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/spendright/msd",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "spotify/luigi",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/spotify/luigi",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "springload/draftjs_exporter",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/springload/draftjs_exporter",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "stevesimmons/uuid7",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/stevesimmons/uuid7",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "substrait-io/substrait-python",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/substrait-io/substrait-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "tehmaze/ansi",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/tehmaze/ansi",
+      "used_in": "White Circle Forked Branch Showcase"
+    },
+    {
+      "repo": "terminusdb/terminusdb-client-python",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/terminusdb/terminusdb-client-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "textstat/textstat",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/textstat/textstat",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "thxo/cabrillo",
+      "spdx_license": "BSD-2-Clause",
+      "github_url": "https://github.com/thxo/cabrillo",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "tkarabela/pysubs2",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/tkarabela/pysubs2",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "tkem/cachetools",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/tkem/cachetools",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "todoist/todoist-api-python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/todoist/todoist-api-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "tox-dev/platformdirs",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/tox-dev/platformdirs",
+      "used_in": "external124 Development Transfer Set"
+    },
+    {
+      "repo": "ttu/ruuvitag-sensor",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/ttu/ruuvitag-sensor",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "typesafehub/conductr-cli",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/typesafehub/conductr-cli",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "uptick/pymyob",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/uptick/pymyob",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "urlscan/urlscan-python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/urlscan/urlscan-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "vil02/puzzle_generator",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/vil02/puzzle_generator",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "wandb/wandb-workspaces",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/wandb/wandb-workspaces",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "weaveworks/grafanalib",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/weaveworks/grafanalib",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "wiseodd/pub-ready-plots",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/wiseodd/pub-ready-plots",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "xavdid/universal-test-runner",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/xavdid/universal-test-runner",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "yaoyuannnn/gerritlab",
+      "spdx_license": "BSD-3-Clause",
+      "github_url": "https://github.com/yaoyuannnn/gerritlab",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "yeongseon/azure-functions-openapi-python",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/yeongseon/azure-functions-openapi-python",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "zehengl/pip-check-updates",
+      "spdx_license": "MIT",
+      "github_url": "https://github.com/zehengl/pip-check-updates",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    },
+    {
+      "repo": "zhmcclient/python-zhmcclient",
+      "spdx_license": "Apache-2.0",
+      "github_url": "https://github.com/zhmcclient/python-zhmcclient",
+      "used_in": "Held-Out Patch Judge Deck (val_200repos)"
+    }
+  ],
+  "preregistered_fresh300_benchmark": {
+    "description": "Headline blind evaluation: 300 Python SWE tasks across 300 distinct unseen repositories (1 task per repository, pre-registered seed 20261210, SHA-256 c5478b0b...5210d) sharing 0 tasks and 0 repositories with SFT (746 rows), RL (600 situations), practice 270, or external124. 0 / 1,800 software errors across all 3 completed seeds; 0 traces opened prior to lock.",
+    "manifest": {
+      "name": "fresh300_seed20261210",
+      "rule": "From edit_step3_pool_1695.jsonl tasks sharing 0 tasks and 0 repos with SFT (746 rows), RL (combined_600_ready), practice 270 (dev60 + solvable210), and blind external124 (722 tasks across 473 repos): drop 120 fast-test tasks, take lowest task_id per repo (473 tasks), sort, shuffle with random.Random(20261210), take first 300.",
+      "tasks_count": 300,
+      "unique_repositories_count": 300,
+      "sha256_fresh300_list": "c5478b0b77d686b3c0bd2b9a7b4894a6bbdc6c54a8e55522ff7a057853a5210d",
+      "snapshots_linked": 300,
+      "wheels_per_task_linked": 300,
+      "modules_found": 300
+    },
+    "status": "completed_3_seeds",
+    "completed_seeds": [
+      20261030,
+      20261031,
+      20261101
+    ],
+    "active_seed_on_sparks": null,
+    "two_run_paired_report": {
+      "dups_sw_errs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "fresh300_seed1_s20261030": {
+        "n": 300,
+        "plain_passes": 52,
+        "wcmax_passes": 56,
+        "diff": 4,
+        "plain_empty_patch": 69,
+        "wcmax_empty_patch": 37,
+        "wcmax_wins": 13,
+        "plain_wins": 9,
+        "both_pass": 43,
+        "mcnemar_exact_p_two_sided": 0.523467
+      },
+      "fresh300_seed2_s20261031": {
+        "n": 300,
+        "plain_passes": 47,
+        "wcmax_passes": 60,
+        "diff": 13,
+        "plain_empty_patch": 69,
+        "wcmax_empty_patch": 45,
+        "wcmax_wins": 20,
+        "plain_wins": 7,
+        "both_pass": 40,
+        "mcnemar_exact_p_two_sided": 0.019157
+      },
+      "fresh300_pooled_600": {
+        "n": 600,
+        "plain_passes": 99,
+        "wcmax_passes": 116,
+        "diff": 17,
+        "plain_empty_patch": 138,
+        "wcmax_empty_patch": 82,
+        "wcmax_wins": 33,
+        "plain_wins": 16,
+        "both_pass": 83,
+        "mcnemar_exact_p_two_sided": 0.021294
+      },
+      "fresh300_task_level_2run_mean": {
+        "tasks": 300,
+        "plain_mean_passes": 49.5,
+        "wcmax_mean_passes": 58.0,
+        "mean_gain": 8.5,
+        "task_diff_histogram": {
+          "-1": 9,
+          "0": 267,
+          "1": 22,
+          "2": 2
+        },
+        "tasks_wcmax_ahead": 24,
+        "tasks_plain_ahead": 9,
+        "task_sign_test_p_two_sided": 0.013531,
+        "task_exact_paired_signflip_p_two_sided": 0.009074
+      }
+    },
+    "three_run_paired_report": {
+      "dups_sw_errs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "fresh300_seed1_s20261030": {
+        "n": 300,
+        "plain_passes": 52,
+        "wcmax_passes": 56,
+        "diff": 4,
+        "plain_empty_patch": 69,
+        "wcmax_empty_patch": 37,
+        "wcmax_wins": 13,
+        "plain_wins": 9,
+        "both_pass": 43,
+        "mcnemar_exact_p_two_sided": 0.523467
+      },
+      "fresh300_seed2_s20261031": {
+        "n": 300,
+        "plain_passes": 47,
+        "wcmax_passes": 60,
+        "diff": 13,
+        "plain_empty_patch": 69,
+        "wcmax_empty_patch": 45,
+        "wcmax_wins": 20,
+        "plain_wins": 7,
+        "both_pass": 40,
+        "mcnemar_exact_p_two_sided": 0.019157
+      },
+      "fresh300_seed3_s20261101": {
+        "n": 300,
+        "plain_passes": 49,
+        "wcmax_passes": 56,
+        "diff": 7,
+        "plain_empty_patch": 73,
+        "wcmax_empty_patch": 48,
+        "wcmax_wins": 16,
+        "plain_wins": 9,
+        "both_pass": 40,
+        "mcnemar_exact_p_two_sided": 0.229523
+      },
+      "fresh300_pooled_900": {
+        "n": 900,
+        "plain_passes": 148,
+        "wcmax_passes": 172,
+        "diff": 24,
+        "plain_empty_patch": 211,
+        "wcmax_empty_patch": 130,
+        "wcmax_wins": 49,
+        "plain_wins": 25,
+        "both_pass": 123,
+        "mcnemar_exact_p_two_sided": 0.007084
+      },
+      "fresh300_task_level_3run_mean": {
+        "tasks": 300,
+        "plain_mean_passes": 49.3333,
+        "wcmax_mean_passes": 57.3333,
+        "plain_mean_pass_rate_pct": 16.44,
+        "wcmax_mean_pass_rate_pct": 19.11,
+        "mean_gain": 8.0,
+        "relative_gain_pct": 16.22,
+        "plain_mean_empty_patch": 70.3333,
+        "wcmax_mean_empty_patch": 43.3333,
+        "empty_patch_reduction_pct": -38.39,
+        "task_diff_histogram": {
+          "-1": 15,
+          "0": 253,
+          "1": 25,
+          "2": 7
+        },
+        "tasks_wcmax_ahead": 32,
+        "tasks_plain_ahead": 15,
+        "tasks_tied": 253,
+        "task_sign_test_p_two_sided": 0.018624,
+        "task_exact_paired_signflip_p_one_sided": 0.002279,
+        "task_exact_paired_signflip_p_two_sided": 0.004558
+      }
+    }
+  },
+  "practice_270_unseen_repos": {
+    "description": "270 practice tasks (dev60 + solvable210) across 240 repositories sharing 0 tasks and 0 repositories with the 746 Stage-1 SFT rows (493 repositories). Canonical figure is the 2-run paired mean (100.0 -> 117.0 / 270, +17.0 passes/run, exact task paired sign-flip p = 0.003193).",
+    "canonical_two_run_paired_report": {
+      "dev60_run1_s20261030": {
+        "n": 60,
+        "plain_passes": 13,
+        "wcmax_passes": 21,
+        "diff": 8,
+        "plain_empty_patch": 22,
+        "wcmax_empty_patch": 12,
+        "wcmax_wins": 10,
+        "plain_wins": 2,
+        "both_pass": 11,
+        "mcnemar_exact_p_two_sided": 0.038574
+      },
+      "dev60_run2_s20261031_all60": {
+        "n": 60,
+        "plain_passes": 15,
+        "wcmax_passes": 17,
+        "diff": 2,
+        "plain_empty_patch": 25,
+        "wcmax_empty_patch": 15,
+        "wcmax_wins": 9,
+        "plain_wins": 7,
+        "both_pass": 8,
+        "mcnemar_exact_p_two_sided": 0.803619
+      },
+      "dev60_run2_s20261031_excl5_night1_swerr": {
+        "n": 55,
+        "plain_passes": 15,
+        "wcmax_passes": 15,
+        "diff": 0,
+        "plain_empty_patch": 20,
+        "wcmax_empty_patch": 15,
+        "wcmax_wins": 7,
+        "plain_wins": 7,
+        "both_pass": 8,
+        "mcnemar_exact_p_two_sided": 1.0
+      },
+      "solvable210_run1_s20261030": {
+        "n": 210,
+        "plain_passes": 83,
+        "wcmax_passes": 99,
+        "diff": 16,
+        "plain_empty_patch": 58,
+        "wcmax_empty_patch": 41,
+        "wcmax_wins": 34,
+        "plain_wins": 18,
+        "both_pass": 65,
+        "mcnemar_exact_p_two_sided": 0.036483
+      },
+      "solvable210_run2_s20261031": {
+        "n": 210,
+        "plain_passes": 89,
+        "wcmax_passes": 97,
+        "diff": 8,
+        "plain_empty_patch": 72,
+        "wcmax_empty_patch": 44,
+        "wcmax_wins": 28,
+        "plain_wins": 20,
+        "both_pass": 69,
+        "mcnemar_exact_p_two_sided": 0.312327
+      },
+      "all270_run1_s20261030": {
+        "n": 270,
+        "plain_passes": 96,
+        "wcmax_passes": 120,
+        "diff": 24,
+        "plain_empty_patch": 80,
+        "wcmax_empty_patch": 53,
+        "wcmax_wins": 44,
+        "plain_wins": 20,
+        "both_pass": 76,
+        "mcnemar_exact_p_two_sided": 0.00369
+      },
+      "all270_run2_s20261031_all270": {
+        "n": 270,
+        "plain_passes": 104,
+        "wcmax_passes": 114,
+        "diff": 10,
+        "plain_empty_patch": 97,
+        "wcmax_empty_patch": 59,
+        "wcmax_wins": 37,
+        "plain_wins": 27,
+        "both_pass": 77,
+        "mcnemar_exact_p_two_sided": 0.260435
+      },
+      "all270_run2_s20261031_excl5_swerr": {
+        "n": 265,
+        "plain_passes": 104,
+        "wcmax_passes": 112,
+        "diff": 8,
+        "plain_empty_patch": 92,
+        "wcmax_empty_patch": 59,
+        "wcmax_wins": 35,
+        "plain_wins": 27,
+        "both_pass": 77,
+        "mcnemar_exact_p_two_sided": 0.374152
+      },
+      "all270_pooled_540": {
+        "n": 540,
+        "plain_passes": 200,
+        "wcmax_passes": 234,
+        "diff": 34,
+        "plain_empty_patch": 177,
+        "wcmax_empty_patch": 112,
+        "wcmax_wins": 81,
+        "plain_wins": 47,
+        "both_pass": 153,
+        "mcnemar_exact_p_two_sided": 0.003374
+      },
+      "all270_pooled_535_excl5_swerr": {
+        "n": 535,
+        "plain_passes": 200,
+        "wcmax_passes": 232,
+        "diff": 32,
+        "plain_empty_patch": 172,
+        "wcmax_empty_patch": 112,
+        "wcmax_wins": 79,
+        "plain_wins": 47,
+        "both_pass": 153,
+        "mcnemar_exact_p_two_sided": 0.005536
+      },
+      "all270_task_level_2run_mean": {
+        "tasks": 270,
+        "plain_mean_passes": 100.0,
+        "wcmax_mean_passes": 117.0,
+        "mean_gain": 17.0,
+        "task_diff_histogram": {
+          "-2": 3,
+          "-1": 25,
+          "0": 190,
+          "1": 39,
+          "2": 13
+        },
+        "tasks_wcmax_ahead": 52,
+        "tasks_plain_ahead": 28,
+        "task_sign_test_p_two_sided": 0.009683,
+        "task_exact_paired_signflip_p_two_sided": 0.003193
+      }
+    },
+    "models": [
+      {
+        "model_id": "plain-gemma-4-26b-a4b-it",
+        "label": "Plain Gemma 4 26B-A4B-it (Baseline — 2-Run Mean & Run 1/2)",
+        "stage": "base",
+        "two_run_mean_passes": 100.0,
+        "two_run_mean_pass_rate_pct": 37.04,
+        "two_run_mean_empty_patches": 88.5,
+        "run1_270_passes": 96,
+        "run2_270_passes": 104,
+        "dev60_passes": 13,
+        "dev60_run2_passes": 15,
+        "dev60_total": 60,
+        "solvable210_passes": 83,
+        "solvable210_run2_passes": 89,
+        "solvable210_total": 210,
+        "solvable210_no_fix": 63,
+        "solvable210_wrong_fix": 64,
+        "combined_270_passes": 100.0,
+        "combined_270_total": 270,
+        "combined_270_pass_rate_pct": 37.04,
+        "p_vs_plain_270": null,
+        "p_vs_wcmax_a6": 0.003193
+      },
+      {
+        "model_id": "br1-a8",
+        "label": "Stage-1 SFT Pilot (br1-a8, 432 attn fixes, alpha=8, Run 1)",
+        "stage": "stage1_ablation",
+        "dev60_passes": null,
+        "dev60_total": 60,
+        "solvable210_passes": 89,
+        "solvable210_total": 210,
+        "combined_270_passes": null,
+        "combined_270_total": 270,
+        "solvable210_pass_rate_pct": 42.38
+      },
+      {
+        "model_id": "s2kto-a8",
+        "label": "Stage-1 + KTO Ablation (s2kto-a8, Run 1)",
+        "stage": "stage1_ablation",
+        "dev60_passes": null,
+        "dev60_total": 60,
+        "solvable210_passes": 93,
+        "solvable210_total": 210,
+        "solvable210_pass_rate_pct": 44.29
+      },
+      {
+        "model_id": "w3editkto-a8",
+        "label": "Wave-3 Edit-Masked KTO (w3editkto-a8, Run 1)",
+        "stage": "stage1_ablation",
+        "dev60_passes": 23,
+        "dev60_total": 60,
+        "solvable210_passes": 94,
+        "solvable210_total": 210,
+        "combined_270_passes": 117,
+        "combined_270_total": 270,
+        "combined_270_pass_rate_pct": 43.33
+      },
+      {
+        "model_id": "wcmax-a6",
+        "label": "Submitted Final Model — Stage-1 White-Circle-Clean SFT (wcmax-a6, 746 attn fixes, alpha=6)",
+        "stage": "submitted_final",
+        "two_run_mean_passes": 117.0,
+        "two_run_mean_pass_rate_pct": 43.33,
+        "two_run_mean_empty_patches": 56.0,
+        "run1_270_passes": 120,
+        "run2_270_passes": 114,
+        "dev60_passes": 21,
+        "dev60_run2_passes": 17,
+        "dev60_total": 60,
+        "dev60_no_patch": 12,
+        "solvable210_passes": 99,
+        "solvable210_run2_passes": 97,
+        "solvable210_total": 210,
+        "solvable210_no_fix": 46,
+        "solvable210_no_patch": 41,
+        "solvable210_limit_no_fix": 5,
+        "solvable210_wrong_fix": 65,
+        "combined_270_passes": 117.0,
+        "combined_270_total": 270,
+        "combined_270_pass_rate_pct": 43.33,
+        "distinct_gained_repositories_vs_plain_run1": 44,
+        "tasks_ahead_vs_plain_2run": 52,
+        "tasks_behind_vs_plain_2run": 28,
+        "p_vs_plain_270": 0.003193,
+        "p_vs_wcmax_a6": 1.0
+      },
+      {
+        "model_id": "unpolmax-a6",
+        "label": "Stage-1 Unpoliced SFT Sibling (unpolmax-a6, alpha=6, Run 1)",
+        "stage": "stage1_ablation",
+        "solvable210_passes": 102,
+        "solvable210_total": 210,
+        "solvable210_pass_rate_pct": 48.57,
+        "paired_vs_wcmax_a6": {
+          "shared_tasks": 210,
+          "parent_passes": 99,
+          "candidate_passes": 102,
+          "net_gain_tasks": 3,
+          "both_pass": 82,
+          "candidate_only_pass": 20,
+          "parent_only_pass": 17,
+          "both_fail": 91,
+          "discordant_pairs": 37,
+          "p_value_candidate_greater": 0.371415,
+          "p_value_two_sided": 0.742829,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false,
+          "parent_telemetry": {
+            "submitted_patches": 169,
+            "runs_without_patch": 41,
+            "runs_at_20_tool_calls": 126,
+            "mean_tool_calls": 17.524
+          },
+          "candidate_telemetry": {
+            "submitted_patches": 154,
+            "runs_without_patch": 56,
+            "runs_at_20_tool_calls": 120,
+            "mean_tool_calls": 17.281
+          }
+        },
+        "p_two_sided_vs_wcmax_a6": 0.742829,
+        "statistically_separable_from_wcmax_a6": false
+      },
+      {
+        "model_id": "w3mlp-a4",
+        "label": "Stage-1 Attn+MLP SFT (w3mlp-a4, alpha=4, Run 1)",
+        "stage": "stage1_ablation",
+        "solvable210_passes": 101,
+        "solvable210_total": 210,
+        "solvable210_pass_rate_pct": 48.1,
+        "paired_vs_wcmax_a6": {
+          "shared_tasks": 210,
+          "parent_passes": 99,
+          "candidate_passes": 101,
+          "net_gain_tasks": 2,
+          "both_pass": 79,
+          "candidate_only_pass": 22,
+          "parent_only_pass": 20,
+          "both_fail": 89,
+          "discordant_pairs": 42,
+          "p_value_candidate_greater": 0.438807,
+          "p_value_two_sided": 0.877614,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false
+        },
+        "p_one_sided_vs_wcmax_a6": 0.438807,
+        "statistically_separable_from_wcmax_a6": false
+      },
+      {
+        "model_id": "w3mlp-a5",
+        "label": "Stage-1 Attn+MLP SFT (w3mlp-a5, alpha=5, Run 1)",
+        "stage": "stage1_ablation",
+        "dev60_passes": 21,
+        "dev60_total": 60,
+        "solvable210_passes": 103,
+        "solvable210_total": 210,
+        "combined_270_passes": 124,
+        "combined_270_total": 270,
+        "combined_270_pass_rate_pct": 45.93,
+        "paired_solvable210_vs_wcmax_a6": {
+          "shared_tasks": 210,
+          "parent_passes": 99,
+          "candidate_passes": 103,
+          "net_gain_tasks": 4,
+          "both_pass": 80,
+          "candidate_only_pass": 23,
+          "parent_only_pass": 19,
+          "both_fail": 88,
+          "discordant_pairs": 42,
+          "p_value_candidate_greater": 0.321984,
+          "p_value_two_sided": 0.643969,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false
+        },
+        "paired_all270_vs_wcmax_a6": {
+          "shared_tasks": 270,
+          "parent_passes": 120,
+          "candidate_passes": 124,
+          "net_gain_tasks": 4,
+          "both_pass": 91,
+          "candidate_only_pass": 33,
+          "parent_only_pass": 29,
+          "both_fail": 117,
+          "discordant_pairs": 62,
+          "p_value_candidate_greater": 0.351768,
+          "p_value_two_sided": 0.703537,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false
+        },
+        "p_one_sided_vs_wcmax_a6": 0.321984,
+        "statistically_separable_from_wcmax_a6": false
+      },
+      {
+        "model_id": "v8-stepb-pol-a16",
+        "label": "Stage-2 Policed Offline GRPO (pol_a16, lr=3e-5, alpha=16, dev60 guard)",
+        "stage": "stage2_rl_guard",
+        "dev60_passes": 20,
+        "dev60_total": 60,
+        "dev60_no_patch": 11,
+        "dev60_guard": {
+          "shared_tasks": 60,
+          "parent": {
+            "passes": 21,
+            "empty_patches": 12,
+            "mean_tool_calls": 17.7
+          },
+          "candidate": {
+            "passes": 20,
+            "empty_patches": 11,
+            "mean_tool_calls": 17.233
+          },
+          "pass_drop": 1,
+          "empty_patch_rise": -1,
+          "tool_calls_relative_change_pct": -2.64,
+          "guard_passed": true,
+          "halt_reasons": []
+        }
+      },
+      {
+        "model_id": "v8-stepb-pol-a32",
+        "label": "Experiment 2 — Stage-2 Policed Offline GRPO (pol_a32, lr=3e-5, alpha=32, Run 1 270)",
+        "stage": "stage2_rl_experiment",
+        "dev60_passes": 19,
+        "dev60_total": 60,
+        "dev60_no_patch": 14,
+        "solvable210_passes": 102,
+        "solvable210_total": 210,
+        "solvable210_no_patch": 33,
+        "solvable210_pass_rate_pct": 48.57,
+        "combined_270_passes": 121,
+        "combined_270_total": 270,
+        "combined_270_pass_rate_pct": 44.81,
+        "combined_270_no_patch": 47,
+        "combined_270_at_20_calls": 133,
+        "delta_at_20_calls_vs_wcmax_a6_run1": -27,
+        "dev60_paired_vs_wcmax_a6": {
+          "shared_tasks": 60,
+          "parent_passes": 21,
+          "candidate_passes": 19,
+          "net_gain_tasks": -2,
+          "both_pass": 12,
+          "candidate_only_pass": 7,
+          "parent_only_pass": 9,
+          "both_fail": 32,
+          "discordant_pairs": 16,
+          "p_value_candidate_greater": 0.772751,
+          "p_value_two_sided": 0.803619,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false,
+          "parent_telemetry": {
+            "submitted_patches": 48,
+            "runs_without_patch": 12,
+            "runs_at_20_tool_calls": 34,
+            "mean_tool_calls": 17.7
+          },
+          "candidate_telemetry": {
+            "submitted_patches": 46,
+            "runs_without_patch": 14,
+            "runs_at_20_tool_calls": 32,
+            "mean_tool_calls": 17.217
+          }
+        },
+        "solvable210_paired_vs_wcmax_a6": {
+          "shared_tasks": 210,
+          "parent_passes": 99,
+          "candidate_passes": 102,
+          "net_gain_tasks": 3,
+          "both_pass": 76,
+          "candidate_only_pass": 26,
+          "parent_only_pass": 23,
+          "both_fail": 85,
+          "discordant_pairs": 49,
+          "p_value_candidate_greater": 0.387725,
+          "p_value_two_sided": 0.77545,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false,
+          "parent_telemetry": {
+            "submitted_patches": 169,
+            "runs_without_patch": 41,
+            "runs_at_20_tool_calls": 126,
+            "mean_tool_calls": 17.524
+          },
+          "candidate_telemetry": {
+            "submitted_patches": 177,
+            "runs_without_patch": 33,
+            "runs_at_20_tool_calls": 101,
+            "mean_tool_calls": 16.419
+          }
+        },
+        "all270_paired_vs_wcmax_a6": {
+          "shared_tasks": 270,
+          "parent_passes": 120,
+          "candidate_passes": 121,
+          "net_gain_tasks": 1,
+          "both_pass": 88,
+          "candidate_only_pass": 33,
+          "parent_only_pass": 32,
+          "both_fail": 117,
+          "discordant_pairs": 65,
+          "p_value_candidate_greater": 0.5,
+          "p_value_two_sided": 1.0,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false,
+          "parent_telemetry": {
+            "submitted_patches": 217,
+            "runs_without_patch": 53,
+            "runs_at_20_tool_calls": 160,
+            "mean_tool_calls": 17.563
+          },
+          "candidate_telemetry": {
+            "submitted_patches": 223,
+            "runs_without_patch": 47,
+            "runs_at_20_tool_calls": 133,
+            "mean_tool_calls": 16.596
+          }
+        },
+        "solvable210_status": "completed_tie_on_full_270_runs_121_vs_120",
+        "summary_note": "Not worse than parent wcmax-a6 on 270 full runs (121 vs 120, 33W/32L, -27 fewer 20-call exhaustions, -6 fewer empty patches); no full-episode solve-rate gain proven."
+      }
+    ]
+  },
+  "blind_external124_3seed": {
+    "description": "124 unseen-repository Python SWE tasks across 15 OSI-permissive repositories (59 in pydantic-settings, 65 across 14 other repositories), 3 seeds (20261030, 20261031, 20261101), max 20 tool calls, 0 / 744 software errors (development transfer set per 10 Dec 08:25 plan).",
+    "role": "development_transfer_set",
+    "seeds": [
+      20261030,
+      20261031,
+      20261101
+    ],
+    "plain_gemma_26b_a4b": {
+      "mean_passes": 17.0,
+      "mean_pass_rate_pct": 13.71,
+      "passes_per_seed": [
+        14,
+        18,
+        19
+      ],
+      "pooled_372_passes": 51,
+      "pooled_372_submitted_patches": 184,
+      "pooled_372_runs_without_patch": 188,
+      "pooled_372_runs_at_20_tool_calls": 300,
+      "pooled_372_software_errors": 0,
+      "per_seed": {
+        "20261030": {
+          "tasks": 124,
+          "passes": 14,
+          "pass_rate_pct": 11.29,
+          "submitted_patches": 63,
+          "runs_without_patch": 61,
+          "runs_at_20_tool_calls": 100,
+          "mean_tool_calls": 18.661,
+          "software_errors": 0,
+          "pydantic_settings": {
+            "tasks": 59,
+            "passes": 6
+          },
+          "other_repositories": {
+            "tasks": 65,
+            "passes": 8
+          },
+          "outcome_counts": {
+            "failed_repair": 49,
+            "pass": 14,
+            "no_patch": 54,
+            "call_limit": 4,
+            "time_limit": 3
+          }
+        },
+        "20261031": {
+          "tasks": 124,
+          "passes": 18,
+          "pass_rate_pct": 14.52,
+          "submitted_patches": 58,
+          "runs_without_patch": 66,
+          "runs_at_20_tool_calls": 100,
+          "mean_tool_calls": 18.895,
+          "software_errors": 0,
+          "pydantic_settings": {
+            "tasks": 59,
+            "passes": 10
+          },
+          "other_repositories": {
+            "tasks": 65,
+            "passes": 8
+          },
+          "outcome_counts": {
+            "no_patch": 63,
+            "pass": 18,
+            "failed_repair": 40,
+            "time_limit": 2,
+            "call_limit": 1
+          }
+        },
+        "20261101": {
+          "tasks": 124,
+          "passes": 19,
+          "pass_rate_pct": 15.32,
+          "submitted_patches": 63,
+          "runs_without_patch": 61,
+          "runs_at_20_tool_calls": 100,
+          "mean_tool_calls": 18.863,
+          "software_errors": 0,
+          "pydantic_settings": {
+            "tasks": 59,
+            "passes": 10
+          },
+          "other_repositories": {
+            "tasks": 65,
+            "passes": 9
+          },
+          "outcome_counts": {
+            "failed_repair": 43,
+            "no_patch": 59,
+            "pass": 19,
+            "time_limit": 2,
+            "call_limit": 1
+          }
+        }
+      }
+    },
+    "wcmax_a6_sft_transfer": {
+      "mean_passes": 18.67,
+      "mean_pass_rate_pct": 15.05,
+      "passes_per_seed": [
+        18,
+        18,
+        20
+      ],
+      "pooled_372_passes": 56,
+      "pooled_372_submitted_patches": 211,
+      "pooled_372_runs_without_patch": 161,
+      "pooled_372_runs_at_20_tool_calls": 284,
+      "pooled_372_software_errors": 0,
+      "per_seed": {
+        "20261030": {
+          "tasks": 124,
+          "passes": 18,
+          "pass_rate_pct": 14.52,
+          "submitted_patches": 71,
+          "runs_without_patch": 53,
+          "runs_at_20_tool_calls": 92,
+          "mean_tool_calls": 18.419,
+          "software_errors": 0,
+          "pydantic_settings": {
+            "tasks": 59,
+            "passes": 12
+          },
+          "other_repositories": {
+            "tasks": 65,
+            "passes": 6
+          },
+          "outcome_counts": {
+            "failed_repair": 52,
+            "pass": 18,
+            "no_patch": 50,
+            "call_limit": 3,
+            "time_limit": 1
+          }
+        },
+        "20261031": {
+          "tasks": 124,
+          "passes": 18,
+          "pass_rate_pct": 14.52,
+          "submitted_patches": 71,
+          "runs_without_patch": 53,
+          "runs_at_20_tool_calls": 96,
+          "mean_tool_calls": 18.581,
+          "software_errors": 0,
+          "pydantic_settings": {
+            "tasks": 59,
+            "passes": 9
+          },
+          "other_repositories": {
+            "tasks": 65,
+            "passes": 9
+          },
+          "outcome_counts": {
+            "failed_repair": 52,
+            "pass": 18,
+            "no_patch": 50,
+            "call_limit": 3,
+            "time_limit": 1
+          }
+        },
+        "20261101": {
+          "tasks": 124,
+          "passes": 20,
+          "pass_rate_pct": 16.13,
+          "submitted_patches": 69,
+          "runs_without_patch": 55,
+          "runs_at_20_tool_calls": 96,
+          "mean_tool_calls": 18.645,
+          "software_errors": 0,
+          "pydantic_settings": {
+            "tasks": 59,
+            "passes": 10
+          },
+          "other_repositories": {
+            "tasks": 65,
+            "passes": 10
+          },
+          "outcome_counts": {
+            "failed_repair": 48,
+            "pass": 20,
+            "no_patch": 47,
+            "call_limit": 9
+          }
+        }
+      }
+    },
+    "locked_final_candidate": {
+      "model_id": "wcmax-a6",
+      "status": "measured_as_wcmax_a6",
+      "paired_vs_plain": {
+        "seeds": [
+          20261030,
+          20261031,
+          20261101
+        ],
+        "shared_tasks_across_all_seeds": 124,
+        "baseline_passes_per_seed": [
+          14,
+          18,
+          19
+        ],
+        "candidate_passes_per_seed": [
+          18,
+          18,
+          20
+        ],
+        "baseline_mean_passes": 17.0,
+        "candidate_mean_passes": 18.6667,
+        "mean_gain_tasks": 1.6667,
+        "tasks_where_candidate_won_more_seeds": 12,
+        "tasks_where_baseline_won_more_seeds": 7,
+        "tasks_tied_across_seeds": 105,
+        "wilcoxon_per_task_3seed_p_greater": 0.139292,
+        "majority_vote_mcnemar": {
+          "shared_tasks": 124,
+          "parent_passes": 16,
+          "candidate_passes": 18,
+          "net_gain_tasks": 2,
+          "both_pass": 13,
+          "candidate_only_pass": 5,
+          "parent_only_pass": 3,
+          "both_fail": 103,
+          "discordant_pairs": 8,
+          "p_value_candidate_greater": 0.363281,
+          "p_value_two_sided": 0.726562,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false,
+          "parent_telemetry": {
+            "submitted_patches": 25,
+            "runs_without_patch": 99,
+            "runs_at_20_tool_calls": 0,
+            "mean_tool_calls": 0.0
+          },
+          "candidate_telemetry": {
+            "submitted_patches": 29,
+            "runs_without_patch": 95,
+            "runs_at_20_tool_calls": 0,
+            "mean_tool_calls": 0.0
+          }
+        },
+        "pooled_372_runs_mcnemar": {
+          "shared_tasks": 372,
+          "parent_passes": 51,
+          "candidate_passes": 56,
+          "net_gain_tasks": 5,
+          "both_pass": 37,
+          "candidate_only_pass": 19,
+          "parent_only_pass": 14,
+          "both_fail": 302,
+          "discordant_pairs": 33,
+          "p_value_candidate_greater": 0.243425,
+          "p_value_two_sided": 0.48685,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false,
+          "parent_telemetry": {
+            "submitted_patches": 184,
+            "runs_without_patch": 188,
+            "runs_at_20_tool_calls": 300,
+            "mean_tool_calls": 18.806
+          },
+          "candidate_telemetry": {
+            "submitted_patches": 211,
+            "runs_without_patch": 161,
+            "runs_at_20_tool_calls": 284,
+            "mean_tool_calls": 18.548
+          }
+        },
+        "per_seed": {
+          "20261030": {
+            "shared_tasks": 124,
+            "parent_passes": 14,
+            "candidate_passes": 18,
+            "net_gain_tasks": 4,
+            "both_pass": 11,
+            "candidate_only_pass": 7,
+            "parent_only_pass": 3,
+            "both_fail": 103,
+            "discordant_pairs": 10,
+            "p_value_candidate_greater": 0.171875,
+            "p_value_two_sided": 0.34375,
+            "alpha": 0.05,
+            "candidate_beats_parent_statistically": false,
+            "parent_telemetry": {
+              "submitted_patches": 63,
+              "runs_without_patch": 61,
+              "runs_at_20_tool_calls": 100,
+              "mean_tool_calls": 18.661
+            },
+            "candidate_telemetry": {
+              "submitted_patches": 71,
+              "runs_without_patch": 53,
+              "runs_at_20_tool_calls": 92,
+              "mean_tool_calls": 18.419
+            }
+          },
+          "20261031": {
+            "shared_tasks": 124,
+            "parent_passes": 18,
+            "candidate_passes": 18,
+            "net_gain_tasks": 0,
+            "both_pass": 12,
+            "candidate_only_pass": 6,
+            "parent_only_pass": 6,
+            "both_fail": 100,
+            "discordant_pairs": 12,
+            "p_value_candidate_greater": 0.612793,
+            "p_value_two_sided": 1.0,
+            "alpha": 0.05,
+            "candidate_beats_parent_statistically": false,
+            "parent_telemetry": {
+              "submitted_patches": 58,
+              "runs_without_patch": 66,
+              "runs_at_20_tool_calls": 100,
+              "mean_tool_calls": 18.895
+            },
+            "candidate_telemetry": {
+              "submitted_patches": 71,
+              "runs_without_patch": 53,
+              "runs_at_20_tool_calls": 96,
+              "mean_tool_calls": 18.581
+            }
+          },
+          "20261101": {
+            "shared_tasks": 124,
+            "parent_passes": 19,
+            "candidate_passes": 20,
+            "net_gain_tasks": 1,
+            "both_pass": 14,
+            "candidate_only_pass": 6,
+            "parent_only_pass": 5,
+            "both_fail": 99,
+            "discordant_pairs": 11,
+            "p_value_candidate_greater": 0.5,
+            "p_value_two_sided": 1.0,
+            "alpha": 0.05,
+            "candidate_beats_parent_statistically": false,
+            "parent_telemetry": {
+              "submitted_patches": 63,
+              "runs_without_patch": 61,
+              "runs_at_20_tool_calls": 100,
+              "mean_tool_calls": 18.863
+            },
+            "candidate_telemetry": {
+              "submitted_patches": 69,
+              "runs_without_patch": 55,
+              "runs_at_20_tool_calls": 96,
+              "mean_tool_calls": 18.645
+            }
+          }
+        }
+      },
+      "per_seed": {
+        "20261030": {
+          "tasks": 124,
+          "passes": 18,
+          "pass_rate_pct": 14.52,
+          "submitted_patches": 71,
+          "runs_without_patch": 53,
+          "runs_at_20_tool_calls": 92,
+          "mean_tool_calls": 18.419,
+          "software_errors": 0,
+          "pydantic_settings": {
+            "tasks": 59,
+            "passes": 12
+          },
+          "other_repositories": {
+            "tasks": 65,
+            "passes": 6
+          },
+          "outcome_counts": {
+            "failed_repair": 52,
+            "pass": 18,
+            "no_patch": 50,
+            "call_limit": 3,
+            "time_limit": 1
+          }
+        },
+        "20261031": {
+          "tasks": 124,
+          "passes": 18,
+          "pass_rate_pct": 14.52,
+          "submitted_patches": 71,
+          "runs_without_patch": 53,
+          "runs_at_20_tool_calls": 96,
+          "mean_tool_calls": 18.581,
+          "software_errors": 0,
+          "pydantic_settings": {
+            "tasks": 59,
+            "passes": 9
+          },
+          "other_repositories": {
+            "tasks": 65,
+            "passes": 9
+          },
+          "outcome_counts": {
+            "failed_repair": 52,
+            "pass": 18,
+            "no_patch": 50,
+            "call_limit": 3,
+            "time_limit": 1
+          }
+        },
+        "20261101": {
+          "tasks": 124,
+          "passes": 20,
+          "pass_rate_pct": 16.13,
+          "submitted_patches": 69,
+          "runs_without_patch": 55,
+          "runs_at_20_tool_calls": 96,
+          "mean_tool_calls": 18.645,
+          "software_errors": 0,
+          "pydantic_settings": {
+            "tasks": 59,
+            "passes": 10
+          },
+          "other_repositories": {
+            "tasks": 65,
+            "passes": 10
+          },
+          "outcome_counts": {
+            "failed_repair": 48,
+            "pass": 20,
+            "no_patch": 47,
+            "call_limit": 9
+          }
+        }
+      }
+    },
+    "paired_wcmax_a6_vs_plain": {
+      "seeds": [
+        20261030,
+        20261031,
+        20261101
+      ],
+      "shared_tasks_across_all_seeds": 124,
+      "baseline_passes_per_seed": [
+        14,
+        18,
+        19
+      ],
+      "candidate_passes_per_seed": [
+        18,
+        18,
+        20
+      ],
+      "baseline_mean_passes": 17.0,
+      "candidate_mean_passes": 18.6667,
+      "mean_gain_tasks": 1.6667,
+      "tasks_where_candidate_won_more_seeds": 12,
+      "tasks_where_baseline_won_more_seeds": 7,
+      "tasks_tied_across_seeds": 105,
+      "wilcoxon_per_task_3seed_p_greater": 0.139292,
+      "majority_vote_mcnemar": {
+        "shared_tasks": 124,
+        "parent_passes": 16,
+        "candidate_passes": 18,
+        "net_gain_tasks": 2,
+        "both_pass": 13,
+        "candidate_only_pass": 5,
+        "parent_only_pass": 3,
+        "both_fail": 103,
+        "discordant_pairs": 8,
+        "p_value_candidate_greater": 0.363281,
+        "p_value_two_sided": 0.726562,
+        "alpha": 0.05,
+        "candidate_beats_parent_statistically": false,
+        "parent_telemetry": {
+          "submitted_patches": 25,
+          "runs_without_patch": 99,
+          "runs_at_20_tool_calls": 0,
+          "mean_tool_calls": 0.0
+        },
+        "candidate_telemetry": {
+          "submitted_patches": 29,
+          "runs_without_patch": 95,
+          "runs_at_20_tool_calls": 0,
+          "mean_tool_calls": 0.0
+        }
+      },
+      "pooled_372_runs_mcnemar": {
+        "shared_tasks": 372,
+        "parent_passes": 51,
+        "candidate_passes": 56,
+        "net_gain_tasks": 5,
+        "both_pass": 37,
+        "candidate_only_pass": 19,
+        "parent_only_pass": 14,
+        "both_fail": 302,
+        "discordant_pairs": 33,
+        "p_value_candidate_greater": 0.243425,
+        "p_value_two_sided": 0.48685,
+        "alpha": 0.05,
+        "candidate_beats_parent_statistically": false,
+        "parent_telemetry": {
+          "submitted_patches": 184,
+          "runs_without_patch": 188,
+          "runs_at_20_tool_calls": 300,
+          "mean_tool_calls": 18.806
+        },
+        "candidate_telemetry": {
+          "submitted_patches": 211,
+          "runs_without_patch": 161,
+          "runs_at_20_tool_calls": 284,
+          "mean_tool_calls": 18.548
+        }
+      },
+      "per_seed": {
+        "20261030": {
+          "shared_tasks": 124,
+          "parent_passes": 14,
+          "candidate_passes": 18,
+          "net_gain_tasks": 4,
+          "both_pass": 11,
+          "candidate_only_pass": 7,
+          "parent_only_pass": 3,
+          "both_fail": 103,
+          "discordant_pairs": 10,
+          "p_value_candidate_greater": 0.171875,
+          "p_value_two_sided": 0.34375,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false,
+          "parent_telemetry": {
+            "submitted_patches": 63,
+            "runs_without_patch": 61,
+            "runs_at_20_tool_calls": 100,
+            "mean_tool_calls": 18.661
+          },
+          "candidate_telemetry": {
+            "submitted_patches": 71,
+            "runs_without_patch": 53,
+            "runs_at_20_tool_calls": 92,
+            "mean_tool_calls": 18.419
+          }
+        },
+        "20261031": {
+          "shared_tasks": 124,
+          "parent_passes": 18,
+          "candidate_passes": 18,
+          "net_gain_tasks": 0,
+          "both_pass": 12,
+          "candidate_only_pass": 6,
+          "parent_only_pass": 6,
+          "both_fail": 100,
+          "discordant_pairs": 12,
+          "p_value_candidate_greater": 0.612793,
+          "p_value_two_sided": 1.0,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false,
+          "parent_telemetry": {
+            "submitted_patches": 58,
+            "runs_without_patch": 66,
+            "runs_at_20_tool_calls": 100,
+            "mean_tool_calls": 18.895
+          },
+          "candidate_telemetry": {
+            "submitted_patches": 71,
+            "runs_without_patch": 53,
+            "runs_at_20_tool_calls": 96,
+            "mean_tool_calls": 18.581
+          }
+        },
+        "20261101": {
+          "shared_tasks": 124,
+          "parent_passes": 19,
+          "candidate_passes": 20,
+          "net_gain_tasks": 1,
+          "both_pass": 14,
+          "candidate_only_pass": 6,
+          "parent_only_pass": 5,
+          "both_fail": 99,
+          "discordant_pairs": 11,
+          "p_value_candidate_greater": 0.5,
+          "p_value_two_sided": 1.0,
+          "alpha": 0.05,
+          "candidate_beats_parent_statistically": false,
+          "parent_telemetry": {
+            "submitted_patches": 63,
+            "runs_without_patch": 61,
+            "runs_at_20_tool_calls": 100,
+            "mean_tool_calls": 18.863
+          },
+          "candidate_telemetry": {
+            "submitted_patches": 69,
+            "runs_without_patch": 55,
+            "runs_at_20_tool_calls": 96,
+            "mean_tool_calls": 18.645
+          }
+        }
+      }
+    },
+    "container_fault_audit": {
+      "external124_transfer_wcmax_a6/seed_20261030": {
+        "total_rows": 124,
+        "unique_tasks": 124,
+        "duplicate_task_ids": [],
+        "fault_traces": []
+      },
+      "external124_transfer_wcmax_a6/seed_20261031": {
+        "total_rows": 124,
+        "unique_tasks": 124,
+        "duplicate_task_ids": [],
+        "fault_traces": []
+      },
+      "external124_transfer_wcmax_a6/seed_20261101": {
+        "total_rows": 129,
+        "unique_tasks": 124,
+        "duplicate_task_ids": [
+          "tomlkit_550",
+          "tomlkit_563",
+          "tomlkit_567",
+          "tomlkit_581",
+          "typer_1791"
+        ],
+        "fault_traces": [
+          [
+            "tomlkit_550",
+            2,
+            [
+              "No such container"
+            ],
+            28,
+            0,
+            "no_patch",
+            20,
+            0,
+            "call_limit",
+            20,
+            0
+          ],
+          [
+            "tomlkit_563",
+            2,
+            [
+              "container not found",
+              "No such container"
+            ],
+            37,
+            0,
+            "failed_repair",
+            20,
+            461,
+            "call_limit",
+            19,
+            0
+          ],
+          [
+            "tomlkit_567",
+            2,
+            [
+              "No such container"
+            ],
+            22,
+            0,
+            "no_patch",
+            20,
+            0,
+            "call_limit",
+            20,
+            0
+          ],
+          [
+            "tomlkit_581",
+            2,
+            [
+              "No such container"
+            ],
+            6,
+            0,
+            "failed_repair",
+            20,
+            504,
+            "call_limit",
+            20,
+            0
+          ],
+          [
+            "typer_1791",
+            2,
+            [
+              "No such container"
+            ],
+            3,
+            0,
+            "no_patch",
+            20,
+            0,
+            "call_limit",
+            20,
+            0
+          ]
+        ]
+      },
+      "external124_baseline_plain26b/seed_20261030": {
+        "total_rows": 124,
+        "unique_tasks": 124,
+        "duplicate_task_ids": [],
+        "fault_traces": []
+      },
+      "external124_baseline_plain26b/seed_20261031": {
+        "total_rows": 124,
+        "unique_tasks": 124,
+        "duplicate_task_ids": [],
+        "fault_traces": []
+      },
+      "external124_baseline_plain26b/seed_20261101": {
+        "total_rows": 124,
+        "unique_tasks": 124,
+        "duplicate_task_ids": [],
+        "fault_traces": []
+      }
+    },
+    "repository_concentration_finding": {
+      "pydantic_settings_tasks_per_seed": 59,
+      "other_14_repos_tasks_per_seed": 65,
+      "pooled_3seed_pydantic_settings_passes": {
+        "plain": 26,
+        "wcmax_a6": 31,
+        "delta": 5
+      },
+      "pooled_3seed_other_14_repos_passes": {
+        "plain": 25,
+        "wcmax_a6": 25,
+        "delta": 0
+      },
+      "note": "All +5 pooled 3-seed net pass gain on external124 sits in pydantic-settings (26 -> 31), motivating the pre-registered 300-repository fresh300 blind evaluation where wcmax-a6 wins 58.0 vs 49.5 / 300 (p = 0.00907)."
+    }
+  },
+  "gemma_patch_judge": {
+    "description": "Experiment 3 & Docker-free verifier: Gemma 4 26B-A4B fine-tuned via Halo SFT (rank-16 LoRA, 7,668 pure-Gemma <4,000-token rows across 1,456 repositories, 0 repository overlap with practice 270, external124, or fresh300) to score task + patch + last check output with 1 answer token ('pass'/'fail').",
+    "dataset_provenance": {
+      "raw_scan_records": 151952,
+      "raw_labelled_with_patch": 130279,
+      "conflicting_tid_sha_pairs_dropped": 49,
+      "dropped_raw_counts": {
+        "conflicting_label": 695,
+        "non_gemma_kw:qwen": 562,
+        "non_gemma_kw:llama": 6,
+        "non_gemma_kw:openai": 193,
+        "non_gemma_kw:takeover": 22265,
+        "non_gemma_kw:codex": 272,
+        "non_gemma_kw:deepseek": 2102,
+        "non_gemma_kw:glm": 138,
+        "non_gemma_kw:teacher": 3243,
+        "bad_run_prefix": 1377
+      },
+      "pure_gemma_raw": 99426,
+      "pure_gemma_unique_tid_sha": 49977,
+      "pure_gemma_unique_passes": 10307,
+      "recount_B_minus_ext124_fresh300_repos_and_prac270_tasks": {
+        "rows": 31519,
+        "passes": 4271,
+        "fails": 27248
+      },
+      "clean_pool_C_minus_all_eval_repos_including_prac270_repos": {
+        "rows": 28960,
+        "passes": 4096,
+        "fails": 24864,
+        "tasks": 3650,
+        "repos": 1715
+      },
+      "extracted_candidates_total": 13255,
+      "extracted_skipped": 0
+    },
+    "zero_leakage_checks": {
+      "train_val_repo_overlap": 0,
+      "train_val_task_overlap": 0,
+      "practice270_task_overlap": 0,
+      "external124_repo_overlap": 0,
+      "fresh300_repo_overlap": 0
+    },
+    "splits": {
+      "train": {
+        "rows": 7668,
+        "passes": 2556,
+        "fails": 5112,
+        "pass_rate": 0.3333,
+        "unique_tasks": 2937,
+        "unique_repos": 1456,
+        "total_tokens": 10353394,
+        "mean_tokens": 1350.2,
+        "p50_tokens": 1030,
+        "p95_tokens": 3693,
+        "max_tokens": 3953,
+        "over_4000_tokens": 0,
+        "check_signal_counts": {
+          "failed": 2494,
+          "none": 1984,
+          "passed": 3190
+        },
+        "sha256": "8675fc010c05d82c11f17a97de9d8057e99c0f4568297ef73da2ab7d75d0be9b"
+      },
+      "val_200repos": {
+        "rows": 1533,
+        "passes": 351,
+        "fails": 1182,
+        "pass_rate": 0.229,
+        "unique_tasks": 446,
+        "unique_repos": 200,
+        "total_tokens": 1949703,
+        "mean_tokens": 1271.8,
+        "p50_tokens": 990,
+        "p95_tokens": 3497,
+        "max_tokens": 3953,
+        "over_4000_tokens": 0,
+        "check_signal_counts": {
+          "passed": 632,
+          "failed": 451,
+          "none": 450
+        },
+        "sha256": "5e67cdd0357a0abe40e12527bd8f8115c436c6196d9e70418ce572342b8c6904"
+      },
+      "test_external124_744": {
+        "rows": 744,
+        "passes": 107,
+        "fails": 637,
+        "pass_rate": 0.1438,
+        "unique_tasks": 124,
+        "unique_repos": 15,
+        "total_tokens": 880564,
+        "mean_tokens": 1183.6,
+        "p50_tokens": 1007,
+        "p95_tokens": 2500,
+        "max_tokens": 3953,
+        "over_4000_tokens": 0,
+        "check_signal_counts": {
+          "passed": 176,
+          "none": 396,
+          "failed": 172
+        },
+        "nonempty_patches": 397,
+        "empty_patches": 347,
+        "sha256": "fced623f46c2f6828126e5ae29f07757118e217e910e768cd0675a9176030fbb"
+      }
+    },
+    "evaluation_and_gate_verdict": {
+      "timings": {
+        "vllm_startup_s": 234.16,
+        "plain_scoring_s": 22.72,
+        "trained_scoring_s": 33.11,
+        "total_eval_b200_seconds": 290.02
+      },
+      "cost_receipt": {
+        "usd_cap": 4.5,
+        "modal_train_timeout_seconds": 2400,
+        "modal_score_timeout_seconds": 900,
+        "train_b200_seconds": 1584.93,
+        "eval_b200_seconds": 290.02,
+        "total_b200_seconds": 1874.95,
+        "estimated_usd_at_6p50_per_hr": 3.3853
+      },
+      "gate_verdict": {
+        "gate_passed": false,
+        "gate_checks": {
+          "val_200repos_ci95_low_gt_0": true,
+          "ext124_744_ci95_low_gt_0": true,
+          "bo3_wcmax_ge_fixed_rule": true,
+          "bo3_plain_ge_fixed_rule": false
+        },
+        "val_200repos": {
+          "plain_metrics": {
+            "n": 1533,
+            "passes": 351,
+            "fails": 1182,
+            "auroc": 0.548582,
+            "brier": 0.395135,
+            "logloss": 1.210852,
+            "accuracy_at_0p5": 0.228963,
+            "valid_binary_top1_rate": 0.0,
+            "mean_p_pass_on_pos": 0.697362,
+            "mean_p_pass_on_neg": 0.659324
+          },
+          "trained_metrics": {
+            "n": 1533,
+            "passes": 351,
+            "fails": 1182,
+            "auroc": 0.778248,
+            "brier": 0.147024,
+            "logloss": 0.456488,
+            "accuracy_at_0p5": 0.786693,
+            "valid_binary_top1_rate": 1.0,
+            "mean_p_pass_on_pos": 0.45596,
+            "mean_p_pass_on_neg": 0.225762
+          },
+          "paired_repo_cluster_bootstrap": {
+            "clusters": 200,
+            "rows": 1533,
+            "auroc_plain": 0.548582,
+            "auroc_trained": 0.778248,
+            "auroc_diff_trained_minus_plain": 0.229665,
+            "auroc_diff_ci95_low": 0.183238,
+            "auroc_diff_ci95_high": 0.278865,
+            "brier_reduction_ci95_low": 0.21961,
+            "brier_reduction_ci95_high": 0.282207
+          },
+          "paired_row_bootstrap": {
+            "clusters": 1533,
+            "rows": 1533,
+            "auroc_plain": 0.548582,
+            "auroc_trained": 0.778248,
+            "auroc_diff_trained_minus_plain": 0.229665,
+            "auroc_diff_ci95_low": 0.19199,
+            "auroc_diff_ci95_high": 0.26715,
+            "brier_reduction_ci95_low": 0.229278,
+            "brier_reduction_ci95_high": 0.267107
+          }
+        },
+        "test_external124_744": {
+          "plain_metrics_all744": {
+            "n": 744,
+            "passes": 107,
+            "fails": 637,
+            "auroc": 0.701749,
+            "brier": 0.29273,
+            "logloss": 0.84268,
+            "accuracy_at_0p5": 0.143817,
+            "valid_binary_top1_rate": 0.0,
+            "mean_p_pass_on_pos": 0.704702,
+            "mean_p_pass_on_neg": 0.550763
+          },
+          "trained_metrics_all744": {
+            "n": 744,
+            "passes": 107,
+            "fails": 637,
+            "auroc": 0.881578,
+            "brier": 0.102498,
+            "logloss": 0.311316,
+            "accuracy_at_0p5": 0.83871,
+            "valid_binary_top1_rate": 1.0,
+            "mean_p_pass_on_pos": 0.541023,
+            "mean_p_pass_on_neg": 0.160553
+          },
+          "plain_metrics_nonempty397": {
+            "n": 397,
+            "passes": 107,
+            "fails": 290,
+            "auroc": 0.624444,
+            "brier": 0.330078,
+            "logloss": 0.97338,
+            "accuracy_at_0p5": 0.269521,
+            "valid_binary_top1_rate": 0.0,
+            "mean_p_pass_on_pos": 0.704702,
+            "mean_p_pass_on_neg": 0.611503
+          },
+          "trained_metrics_nonempty397": {
+            "n": 397,
+            "passes": 107,
+            "fails": 290,
+            "auroc": 0.740139,
+            "brier": 0.191644,
+            "logloss": 0.564345,
+            "accuracy_at_0p5": 0.697733,
+            "valid_binary_top1_rate": 1.0,
+            "mean_p_pass_on_pos": 0.541023,
+            "mean_p_pass_on_neg": 0.326853
+          },
+          "paired_task_cluster_bootstrap_all744": {
+            "clusters": 124,
+            "rows": 744,
+            "auroc_plain": 0.701749,
+            "auroc_trained": 0.881578,
+            "auroc_diff_trained_minus_plain": 0.17983,
+            "auroc_diff_ci95_low": 0.107196,
+            "auroc_diff_ci95_high": 0.254456,
+            "brier_reduction_ci95_low": 0.164633,
+            "brier_reduction_ci95_high": 0.21538
+          },
+          "paired_row_bootstrap_all744": {
+            "clusters": 744,
+            "rows": 744,
+            "auroc_plain": 0.701749,
+            "auroc_trained": 0.881578,
+            "auroc_diff_trained_minus_plain": 0.17983,
+            "auroc_diff_ci95_low": 0.12885,
+            "auroc_diff_ci95_high": 0.231821,
+            "brier_reduction_ci95_low": 0.173124,
+            "brier_reduction_ci95_high": 0.206542
+          },
+          "paired_task_cluster_bootstrap_nonempty397": {
+            "clusters": 108,
+            "rows": 397,
+            "auroc_plain": 0.624444,
+            "auroc_trained": 0.740139,
+            "auroc_diff_trained_minus_plain": 0.115694,
+            "auroc_diff_ci95_low": 0.009244,
+            "auroc_diff_ci95_high": 0.220503,
+            "brier_reduction_ci95_low": 0.094464,
+            "brier_reduction_ci95_high": 0.182762
+          }
+        },
+        "external124_best_of_3": {
+          "plain_gemma_as_judge": {
+            "plain": {
+              "tasks": 124,
+              "passes_per_seed": [
+                14,
+                18,
+                19
+              ],
+              "single_run_mean": 17.0,
+              "random_nonempty": 21.6667,
+              "fixed_rule_check_passed_first": 23.0,
+              "fixed_rule_rank_passed_none_failed": 23.0,
+              "judge_p_pass": 23.0,
+              "judge_plus_check_tiebreak": 23.0,
+              "oracle_any_pass": 25
+            },
+            "wcmax-a6": {
+              "tasks": 124,
+              "passes_per_seed": [
+                18,
+                18,
+                20
+              ],
+              "single_run_mean": 18.6667,
+              "random_nonempty": 22.6667,
+              "fixed_rule_check_passed_first": 25.3333,
+              "fixed_rule_rank_passed_none_failed": 25.3333,
+              "judge_p_pass": 23.0,
+              "judge_plus_check_tiebreak": 25.0,
+              "oracle_any_pass": 29
+            }
+          },
+          "trained_patch_judge": {
+            "plain": {
+              "tasks": 124,
+              "passes_per_seed": [
+                14,
+                18,
+                19
+              ],
+              "single_run_mean": 17.0,
+              "random_nonempty": 21.6667,
+              "fixed_rule_check_passed_first": 23.0,
+              "fixed_rule_rank_passed_none_failed": 23.0,
+              "judge_p_pass": 22.5,
+              "judge_plus_check_tiebreak": 23.0,
+              "oracle_any_pass": 25
+            },
+            "wcmax-a6": {
+              "tasks": 124,
+              "passes_per_seed": [
+                18,
+                18,
+                20
+              ],
+              "single_run_mean": 18.6667,
+              "random_nonempty": 22.6667,
+              "fixed_rule_check_passed_first": 25.3333,
+              "fixed_rule_rank_passed_none_failed": 25.3333,
+              "judge_p_pass": 26.0,
+              "judge_plus_check_tiebreak": 26.0,
+              "oracle_any_pass": 29
+            }
+          }
+        }
+      }
+    }
+  },
+  "general_capability_regressions": {
+    "plain_gemma_26b_a4b": {
+      "model": "gemma-4-26b-a4b",
+      "seed": 20261030,
+      "gsm8k": {
+        "benchmark": "openai/gsm8k@test",
+        "evaluated": 250,
+        "passed": 243,
+        "accuracy_pct": 97.2,
+        "elapsed_seconds": 669.3
+      },
+      "code_contests": {
+        "benchmark": "deepmind/code_contests@test",
+        "evaluated": 165,
+        "passed": 59,
+        "pass_at_1_pct": 35.76,
+        "elapsed_seconds": 1025.8
+      }
+    },
+    "locked_final_candidate": {
+      "model": "wcmax-a6",
+      "seed": 20261030,
+      "gsm8k": {
+        "benchmark": "openai/gsm8k@test",
+        "evaluated": 250,
+        "passed": 239,
+        "accuracy_pct": 95.6,
+        "resumed_from_disk": true
+      },
+      "code_contests": {
+        "benchmark": "deepmind/code_contests@test",
+        "evaluated": 165,
+        "passed": 69,
+        "pass_at_1_pct": 41.82,
+        "elapsed_seconds": 305.9
+      }
+    },
+    "paired_vs_plain": {
+      "served_model": "wcmax-a6",
+      "seed": 20261030,
+      "b200_stats": {
+        "gsm8k_pass_b200_seconds": 364.62,
+        "code_contests_pass_b200_stats": {
+          "startup_seconds": 288.3,
+          "total_b200_seconds": 596.17,
+          "estimated_usd_at_6p50_per_hr": 1.0764
+        },
+        "total_b200_seconds": 960.79,
+        "estimated_usd_at_6p50_per_hr": 1.7348
+      },
+      "paired_vs_plain": {
+        "gsm8k": {
+          "items": 250,
+          "plain_passed": 243,
+          "plain_pct": 97.2,
+          "wcmax_a6_passed": 239,
+          "wcmax_a6_pct": 95.6,
+          "delta_items": -4,
+          "delta_pp": -1.6,
+          "wcmax_a6_wins": 4,
+          "plain_wins": 8,
+          "both_pass": 235,
+          "mcnemar_exact_p_two_sided": 0.387695
+        },
+        "code_contests": {
+          "items": 165,
+          "plain_passed": 59,
+          "plain_pct": 35.76,
+          "wcmax_a6_passed": 69,
+          "wcmax_a6_pct": 41.82,
+          "delta_items": 10,
+          "delta_pp": 6.06,
+          "wcmax_a6_wins": 27,
+          "plain_wins": 17,
+          "both_pass": 42,
+          "mcnemar_exact_p_two_sided": 0.174171
+        }
+      }
+    }
+  }
+}

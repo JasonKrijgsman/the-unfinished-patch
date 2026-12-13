@@ -1,0 +1,282 @@
+/*
+ * Dedicated stylesheet for Halo Repair Lab's Paired Semantic Execution Timeline & Transport.
+ * Scoped specifically to ReplayTransport.tsx using Forensic Graphite CSS variables.
+ */
+
+.replay-transport {
+  height: 96px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 12px;
+  user-select: none;
+}
+
+.replay-timeline-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.replay-timeline-row {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+}
+
+.replay-timeline-label {
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.replay-timeline-track {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: center;
+  height: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-subtle);
+  border-radius: 4px;
+  padding: 0 2px;
+}
+
+.replay-node-btn {
+  position: relative;
+  height: 18px;
+  width: 100%;
+  min-width: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 3px;
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  line-height: 1;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.replay-node-btn:hover {
+  background: var(--surface-hover);
+}
+
+.replay-node-btn:active {
+  transform: scale(0.94);
+}
+
+.replay-node-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+  z-index: 3;
+}
+
+.replay-node-btn--active {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.replay-node-btn--future {
+  opacity: 0.48;
+}
+
+.replay-node-btn--located {
+  color: var(--cyan);
+}
+
+.replay-node-btn--edit {
+  color: var(--emerald);
+}
+
+.replay-node-btn--read {
+  color: var(--cyan);
+}
+
+.replay-node-btn--cmd {
+  color: var(--ink-muted);
+}
+
+.replay-node-btn--pass {
+  color: var(--emerald);
+  font-weight: 700;
+}
+
+.replay-node-btn--fail {
+  color: var(--rose);
+  font-weight: 700;
+}
+
+.replay-node-btn--exhausted {
+  color: var(--amber);
+}
+
+.replay-node-btn--idle {
+  color: var(--ink-disabled);
+  cursor: default;
+}
+
+.replay-playhead-marker {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  border-radius: 1px;
+  transition: left var(--duration-fast) var(--ease);
+  z-index: 2;
+}
+
+.replay-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 32px;
+}
+
+.replay-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.replay-ctrl-btn {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-secondary);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.replay-ctrl-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.replay-ctrl-btn:active:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.replay-ctrl-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.replay-ctrl-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.replay-ctrl-btn--primary {
+  min-width: 92px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--canvas);
+  font-weight: 600;
+}
+
+.replay-ctrl-btn--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--canvas);
+}
+
+.replay-ctrl-btn--playing {
+  min-width: 92px;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.replay-milestone-btn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-secondary);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.replay-milestone-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.replay-milestone-btn--active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.replay-milestone-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1023px) {
+  .replay-transport {
+    height: auto;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .replay-controls-bar {
+    height: auto;
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .replay-node-btn,
+  .replay-playhead-marker,
+  .replay-ctrl-btn,
+  .replay-milestone-btn {
+    transition-duration: 0.01ms !important;
+  }
+}

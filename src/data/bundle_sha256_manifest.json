@@ -1,0 +1,30 @@
+{
+  "leaderboard_metrics.json": {
+    "bytes": 103371,
+    "sha256": "897690a11cbcfefa5889e61afa6a9d6213330d914a370d81ac7f51fb16905561"
+  },
+  "stepc_2x2_factorial.json": {
+    "bytes": 123767,
+    "sha256": "593175567282f625e76388b7790330a21a2eef610339454c5992745d4387c664"
+  },
+  "whitecircle_policy_findings.json": {
+    "bytes": 47077,
+    "sha256": "28e0485a969af70decc5d0c351b7b56cc9a71a9616ab67e710ae6bec0fb9a82a"
+  },
+  "modal_b200_telemetry.json": {
+    "bytes": 58021,
+    "sha256": "2166f7a17eb1e9ade5308c02ae99707eb56a9257ad211e6488be2f853f3be044"
+  },
+  "failure_taxonomy.json": {
+    "bytes": 4974,
+    "sha256": "869ab6b0f0f876cdd945414e246beb8642b3edad05f017edcd79d2b104a60ae3"
+  },
+  "replay_episodes.json": {
+    "bytes": 147917,
+    "sha256": "0d2e882c49b20187b69b5d0949fdc85be3057b8d43e3ce997f12fb3fd6fef756"
+  },
+  "judge_deck.json": {
+    "bytes": 113972,
+    "sha256": "eb8f7091174575bfbf27052ac3c657d94d4b850f314a016495a0744c76d25366"
+  }
+}

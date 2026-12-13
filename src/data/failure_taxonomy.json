@@ -1,0 +1,143 @@
+{
+  "headline_indecision_finding": {
+    "benchmark": "wcmax-a6 on dev60 + solvable210 (270 non-blind tasks)",
+    "runs_without_patch_total": 53,
+    "explicit_read_file_of_reference_fix_by_call_12": 42,
+    "explicit_read_file_of_reference_fix_ever": 42,
+    "share_explicit_read_by_call_12_pct": 79.25,
+    "mentioned_reference_file_in_trace_by_call_12": 52,
+    "share_mentioned_by_call_12_pct": 98.11,
+    "axial_codebook_category": "Group A — Had the fix in view and did not act",
+    "implication": "Gemma 4 26B-A4B rarely fails from slow search; in 79.25% of no-patch episodes it already opened the exact target file by call 12 of 20 yet kept reading/re-running commands until the 20-call cap expired."
+  },
+  "calls_15_to_20_no_patch_behavior": {
+    "corpus": "external124 seed_20261030 (20 sampled no-patch episodes)",
+    "harness_budget_warning_verified": true,
+    "harness_warning_mechanism": "swegemma/tools/base.py (_attach_low_budget_warning) injects 'budget_warning: Only X tool call(s) remaining (Y/20 used). Finalize your edits and call submit_patch soon.' into EVERY counted tool response once <= 10 tool calls remain (calls 10..20).",
+    "classification_counts": {
+      "still_searching_reading_at_calls_15_to_20": 14,
+      "about_to_edit_when_20_call_cap_hit": 3,
+      "repeating_reproduction_without_editing": 2,
+      "looping_identical_tool_calls": 1
+    },
+    "classification_shares_pct": {
+      "still_searching_reading_at_calls_15_to_20": 70.0,
+      "about_to_edit_when_20_call_cap_hit": 15.0,
+      "repeating_reproduction_without_editing": 10.0,
+      "looping_identical_tool_calls": 5.0
+    }
+  },
+  "wrong_fix_localization_and_timing_breakdown": {
+    "corpus": "wcmax-a6 on solvable210 (70 runs submitting a failing patch)",
+    "total_failing_patch_runs": 70,
+    "reference_file_localization": {
+      "edited_all_reference_fix_files": {
+        "count": 44,
+        "share_pct": 62.86
+      },
+      "edited_some_reference_fix_files": {
+        "count": 17,
+        "share_pct": 24.29
+      },
+      "edited_no_reference_fix_files": {
+        "count": 9,
+        "share_pct": 12.86
+      }
+    },
+    "submission_timing": {
+      "submitted_at_call_19_20_or_budget_limit": {
+        "count": 55,
+        "share_pct": 78.57
+      },
+      "submitted_with_spare_call_budget_calls_1_to_18": {
+        "count": 15,
+        "share_pct": 21.43
+      }
+    },
+    "mechanistic_link_to_indecision": "87.1% (61 / 70) of wrong fixes touched at least one ground-truth reference file (62.9% touched ALL reference files), but 78.6% (55 / 70) were handed in at call 19-20 with zero remaining tool-call budget to run pytest and verify the edit."
+  },
+  "outcome_bucket_progression": {
+    "solvable210_single_seed": {
+      "plain_gemma_26b_a4b": {
+        "passes": 83,
+        "no_fix": 63,
+        "wrong_fix": 64,
+        "total": 210
+      },
+      "wcmax_a6_stage1_sft": {
+        "passes": 99,
+        "no_fix": 46,
+        "wrong_fix": 65,
+        "total": 210
+      }
+    },
+    "external124_pooled_372_runs": {
+      "plain_gemma_26b_a4b": {
+        "pass": 51,
+        "failed_fix": 132,
+        "no_patch": 176,
+        "call_limit": 6,
+        "time_limit": 7,
+        "software_error": 0,
+        "total": 372
+      },
+      "wcmax_a6_stage1_sft": {
+        "pass": 56,
+        "failed_fix": 152,
+        "no_patch": 147,
+        "call_limit": 15,
+        "time_limit": 2,
+        "software_error": 0,
+        "total": 372
+      }
+    }
+  },
+  "early_localization_continuation_validation": {
+    "total_branches": 100,
+    "file_hit_branches": 63,
+    "file_hit_passes": 30,
+    "pass_rate_given_file_hit_pct": 47.62,
+    "file_miss_branches": 37,
+    "file_miss_passes": 9,
+    "pass_rate_given_file_miss_pct": 24.32,
+    "odds_ratio": 2.8282828282828283,
+    "fisher_p_value_greater": 0.017115,
+    "file_hit_predicts_pass": true
+  },
+  "starting_point_rl_group_yield": {
+    "initial_pilot_200": [
+      {
+        "fork_kind": "pre_first_edit_fail",
+        "situations": 64,
+        "usable_groups": 1,
+        "all_pass": 0,
+        "all_fail": 63,
+        "usable_yield_pct": 1.56
+      },
+      {
+        "fork_kind": "pre_final_edit",
+        "situations": 100,
+        "usable_groups": 28,
+        "all_pass": 59,
+        "all_fail": 13,
+        "usable_yield_pct": 28.0
+      },
+      {
+        "fork_kind": "pre_first_edit_pass",
+        "situations": 36,
+        "usable_groups": 20,
+        "all_pass": 3,
+        "all_fail": 13,
+        "usable_yield_pct": 55.56
+      }
+    ],
+    "clean_tree_newmix_first200_confirmation": {
+      "situations": 200,
+      "unpoliced_usable_groups": 104,
+      "unpoliced_usable_yield_pct": 52.0,
+      "policed_usable_groups": 102,
+      "policed_usable_yield_pct": 51.0,
+      "yield_multiplier_vs_initial_24_5_pct": 2.12
+    }
+  }
+}

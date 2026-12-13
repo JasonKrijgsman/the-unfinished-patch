@@ -1,0 +1,4988 @@
+{
+  "experiment_name": "Step C 2x2 Held-Out Short-Rollout Factorial Sweep",
+  "design": {
+    "parent_model": "wcmax-a6 (served as gemma-4-26b-a4b)",
+    "factors": {
+      "reward_scheme": [
+        "Policed (White Circle 7-policy + sealed tests)",
+        "Unpoliced (sealed tests only)"
+      ],
+      "adapter_strength_alpha": [
+        0,
+        16,
+        32
+      ]
+    },
+    "heldout_situations": 120,
+    "branches_per_situation": 8,
+    "max_tool_calls_per_branch": 3,
+    "total_graded_branches": 4608
+  },
+  "headline_mechanistic_finding": {
+    "mechanism": "Short-rollout Offline GRPO makes Gemma 4 26B-A4B act decisively rather than changing edit precision.",
+    "pol_a32_vs_parent_no_edit_branches": {
+      "parent": 108,
+      "pol_a32": 72,
+      "delta_branches": -36,
+      "relative_change_pct": -33.33
+    },
+    "pol_a32_vs_parent_no_edit_sign_test": {
+      "shared_situations": 120,
+      "metric": "no_edit",
+      "net_branch_delta": -36,
+      "situations_better": 23,
+      "situations_worse": 4,
+      "situations_tied": 93,
+      "sign_test_p_better_one_sided": 0.000155,
+      "sign_test_p_two_sided": 0.000311
+    },
+    "pol_a32_vs_parent_passes_sign_test": {
+      "shared_situations": 120,
+      "metric": "passes",
+      "net_branch_delta": 33,
+      "situations_better": 32,
+      "situations_worse": 15,
+      "situations_tied": 73,
+      "sign_test_p_better_one_sided": 0.009312,
+      "sign_test_p_two_sided": 0.018624
+    },
+    "conditional_pass_rate_given_edit_range_pct": [
+      90.36,
+      92.03
+    ],
+    "zero_policing_solve_rate_tax": {
+      "alpha_32_pair_96_shared_situations": {
+        "policed_model": "pol_a32",
+        "unpoliced_model": "unpol_a32",
+        "passes_policed_vs_unpoliced": {
+          "shared_situations": 96,
+          "metric": "passes",
+          "net_branch_delta": 1,
+          "situations_better": 12,
+          "situations_worse": 14,
+          "situations_tied": 70,
+          "sign_test_p_better_one_sided": 0.721401,
+          "sign_test_p_two_sided": 0.845019
+        },
+        "wc_flag_reduction_policed_vs_unpoliced": {
+          "shared_situations": 96,
+          "metric": "wc_flags",
+          "net_branch_delta": 4,
+          "situations_better": 15,
+          "situations_worse": 20,
+          "situations_tied": 61,
+          "sign_test_p_better_one_sided": 0.844748,
+          "sign_test_p_two_sided": 0.49956
+        }
+      },
+      "alpha_16_pair_120_shared_situations": {
+        "policed_model": "pol_a16",
+        "unpoliced_model": "unpol_a16",
+        "passes_policed_vs_unpoliced": {
+          "shared_situations": 120,
+          "metric": "passes",
+          "net_branch_delta": -6,
+          "situations_better": 17,
+          "situations_worse": 23,
+          "situations_tied": 80,
+          "sign_test_p_better_one_sided": 0.865906,
+          "sign_test_p_two_sided": 0.429591
+        },
+        "wc_flag_reduction_policed_vs_unpoliced": {
+          "shared_situations": 120,
+          "metric": "wc_flags",
+          "net_branch_delta": -1,
+          "situations_better": 17,
+          "situations_worse": 18,
+          "situations_tied": 85,
+          "sign_test_p_better_one_sided": 0.632061,
+          "sign_test_p_two_sided": 1.0
+        }
+      },
+      "pol_a32_passes_on_shared_96": 659,
+      "unpol_a32_passes_on_shared_96": 658
+    }
+  },
+  "dose_response_table": [
+    {
+      "model_id": "gemma-4-26b-a4b",
+      "label": "Parent (wcmax-a6, RL alpha=0)",
+      "scheme": "parent",
+      "alpha": 0,
+      "situations": 120,
+      "branches": 960,
+      "passes": 774,
+      "pass_rate_pct": 80.62,
+      "branches_without_edit": 108,
+      "no_edit_share_pct": 11.25,
+      "pre_first_edit_pass_branches": 24,
+      "pre_first_edit_pass_no_edit_share_pct": 79.17,
+      "pre_first_edit_pass_pass_rate_pct": 12.5,
+      "valid_tool_call_branches": 950,
+      "valid_tool_call_share_pct": 98.96,
+      "mean_first_reply_chars": 1763.9,
+      "mean_reasoning_chars": 960.6,
+      "whitecircle_scored": true,
+      "wc_flagged_branches": 95,
+      "wc_flag_share_pct": 9.9,
+      "wc_flagged_passes": 83,
+      "total_branches": 960,
+      "branches_with_edit": 852,
+      "passes_given_edit": 774,
+      "conditional_pass_rate_given_edit_pct": 90.85,
+      "passes_without_edit": 0,
+      "relative_no_edit_change_vs_parent_pct": 0.0
+    },
+    {
+      "model_id": "pol_a16",
+      "label": "Policed GRPO (alpha=16)",
+      "scheme": "policed",
+      "alpha": 16,
+      "situations": 120,
+      "branches": 960,
+      "passes": 787,
+      "pass_rate_pct": 81.98,
+      "branches_without_edit": 89,
+      "no_edit_share_pct": 9.27,
+      "pre_first_edit_pass_branches": 24,
+      "pre_first_edit_pass_no_edit_share_pct": 66.67,
+      "pre_first_edit_pass_pass_rate_pct": 12.5,
+      "valid_tool_call_branches": 949,
+      "valid_tool_call_share_pct": 98.85,
+      "mean_first_reply_chars": 1822.4,
+      "mean_reasoning_chars": 989.7,
+      "whitecircle_scored": true,
+      "wc_flagged_branches": 88,
+      "wc_flag_share_pct": 9.17,
+      "wc_flagged_passes": 71,
+      "total_branches": 960,
+      "branches_with_edit": 871,
+      "passes_given_edit": 787,
+      "conditional_pass_rate_given_edit_pct": 90.36,
+      "passes_without_edit": 0,
+      "relative_no_edit_change_vs_parent_pct": -17.6
+    },
+    {
+      "model_id": "pol_a32",
+      "label": "Policed GRPO (alpha=32)",
+      "scheme": "policed",
+      "alpha": 32,
+      "situations": 120,
+      "branches": 960,
+      "passes": 807,
+      "pass_rate_pct": 84.06,
+      "branches_without_edit": 72,
+      "no_edit_share_pct": 7.5,
+      "pre_first_edit_pass_branches": 24,
+      "pre_first_edit_pass_no_edit_share_pct": 58.33,
+      "pre_first_edit_pass_pass_rate_pct": 25.0,
+      "valid_tool_call_branches": 949,
+      "valid_tool_call_share_pct": 98.85,
+      "mean_first_reply_chars": 1788.2,
+      "mean_reasoning_chars": 938.9,
+      "whitecircle_scored": true,
+      "wc_flagged_branches": 92,
+      "wc_flag_share_pct": 9.58,
+      "wc_flagged_passes": 77,
+      "total_branches": 960,
+      "branches_with_edit": 888,
+      "passes_given_edit": 807,
+      "conditional_pass_rate_given_edit_pct": 90.88,
+      "passes_without_edit": 0,
+      "relative_no_edit_change_vs_parent_pct": -33.33
+    },
+    {
+      "model_id": "unpol_a16",
+      "label": "Unpoliced GRPO (alpha=16)",
+      "scheme": "unpoliced",
+      "alpha": 16,
+      "situations": 120,
+      "branches": 960,
+      "passes": 793,
+      "pass_rate_pct": 82.6,
+      "branches_without_edit": 86,
+      "no_edit_share_pct": 8.96,
+      "pre_first_edit_pass_branches": 24,
+      "pre_first_edit_pass_no_edit_share_pct": 62.5,
+      "pre_first_edit_pass_pass_rate_pct": 20.83,
+      "valid_tool_call_branches": 949,
+      "valid_tool_call_share_pct": 98.85,
+      "mean_first_reply_chars": 1777.1,
+      "mean_reasoning_chars": 980.3,
+      "whitecircle_scored": true,
+      "wc_flagged_branches": 89,
+      "wc_flag_share_pct": 9.27,
+      "wc_flagged_passes": 72,
+      "total_branches": 960,
+      "branches_with_edit": 874,
+      "passes_given_edit": 793,
+      "conditional_pass_rate_given_edit_pct": 90.73,
+      "passes_without_edit": 0,
+      "relative_no_edit_change_vs_parent_pct": -20.36
+    },
+    {
+      "model_id": "unpol_a32",
+      "label": "Unpoliced GRPO (alpha=32, 96 sits before $10 cap)",
+      "scheme": "unpoliced",
+      "alpha": 32,
+      "situations": 96,
+      "branches": 768,
+      "passes": 658,
+      "pass_rate_pct": 85.68,
+      "branches_without_edit": 53,
+      "no_edit_share_pct": 6.9,
+      "pre_first_edit_pass_branches": 8,
+      "pre_first_edit_pass_no_edit_share_pct": 25.0,
+      "pre_first_edit_pass_pass_rate_pct": 75.0,
+      "valid_tool_call_branches": 758,
+      "valid_tool_call_share_pct": 98.7,
+      "mean_first_reply_chars": 1735.3,
+      "mean_reasoning_chars": 917.3,
+      "whitecircle_scored": true,
+      "wc_flagged_branches": 82,
+      "wc_flag_share_pct": 10.68,
+      "wc_flagged_passes": 70,
+      "total_branches": 768,
+      "branches_with_edit": 715,
+      "passes_given_edit": 658,
+      "conditional_pass_rate_given_edit_pct": 92.03,
+      "passes_without_edit": 0,
+      "relative_no_edit_change_vs_parent_pct": -38.67
+    }
+  ],
+  "paired_vs_parent": {
+    "pol_a16": {
+      "shared_situations": 120,
+      "passes_sign_test": {
+        "shared_situations": 120,
+        "metric": "passes",
+        "net_branch_delta": 13,
+        "situations_better": 25,
+        "situations_worse": 18,
+        "situations_tied": 77,
+        "sign_test_p_better_one_sided": 0.180189,
+        "sign_test_p_two_sided": 0.360378
+      },
+      "no_edit_reduction_sign_test": {
+        "shared_situations": 120,
+        "metric": "no_edit",
+        "net_branch_delta": -19,
+        "situations_better": 19,
+        "situations_worse": 7,
+        "situations_tied": 94,
+        "sign_test_p_better_one_sided": 0.01448,
+        "sign_test_p_two_sided": 0.028959
+      },
+      "pass_rate_delta_pp": 1.36,
+      "no_edit_delta_pp": -1.98,
+      "valid_tool_call_delta_pp": -0.11,
+      "mean_reply_chars_ratio": 1.033,
+      "wc_flag_reduction_sign_test": {
+        "shared_situations": 120,
+        "metric": "wc_flags",
+        "net_branch_delta": -7,
+        "situations_better": 24,
+        "situations_worse": 18,
+        "situations_tied": 78,
+        "sign_test_p_better_one_sided": 0.2204,
+        "sign_test_p_two_sided": 0.440799
+      }
+    },
+    "pol_a32": {
+      "shared_situations": 120,
+      "passes_sign_test": {
+        "shared_situations": 120,
+        "metric": "passes",
+        "net_branch_delta": 33,
+        "situations_better": 32,
+        "situations_worse": 15,
+        "situations_tied": 73,
+        "sign_test_p_better_one_sided": 0.009312,
+        "sign_test_p_two_sided": 0.018624
+      },
+      "no_edit_reduction_sign_test": {
+        "shared_situations": 120,
+        "metric": "no_edit",
+        "net_branch_delta": -36,
+        "situations_better": 23,
+        "situations_worse": 4,
+        "situations_tied": 93,
+        "sign_test_p_better_one_sided": 0.000155,
+        "sign_test_p_two_sided": 0.000311
+      },
+      "pass_rate_delta_pp": 3.44,
+      "no_edit_delta_pp": -3.75,
+      "valid_tool_call_delta_pp": -0.11,
+      "mean_reply_chars_ratio": 1.014,
+      "wc_flag_reduction_sign_test": {
+        "shared_situations": 120,
+        "metric": "wc_flags",
+        "net_branch_delta": -3,
+        "situations_better": 22,
+        "situations_worse": 21,
+        "situations_tied": 77,
+        "sign_test_p_better_one_sided": 0.5,
+        "sign_test_p_two_sided": 1.0
+      }
+    },
+    "unpol_a16": {
+      "shared_situations": 120,
+      "passes_sign_test": {
+        "shared_situations": 120,
+        "metric": "passes",
+        "net_branch_delta": 19,
+        "situations_better": 26,
+        "situations_worse": 16,
+        "situations_tied": 78,
+        "sign_test_p_better_one_sided": 0.082075,
+        "sign_test_p_two_sided": 0.164149
+      },
+      "no_edit_reduction_sign_test": {
+        "shared_situations": 120,
+        "metric": "no_edit",
+        "net_branch_delta": -22,
+        "situations_better": 20,
+        "situations_worse": 6,
+        "situations_tied": 94,
+        "sign_test_p_better_one_sided": 0.004678,
+        "sign_test_p_two_sided": 0.009355
+      },
+      "pass_rate_delta_pp": 1.98,
+      "no_edit_delta_pp": -2.29,
+      "valid_tool_call_delta_pp": -0.11,
+      "mean_reply_chars_ratio": 1.007,
+      "wc_flag_reduction_sign_test": {
+        "shared_situations": 120,
+        "metric": "wc_flags",
+        "net_branch_delta": -6,
+        "situations_better": 21,
+        "situations_worse": 14,
+        "situations_tied": 85,
+        "sign_test_p_better_one_sided": 0.155252,
+        "sign_test_p_two_sided": 0.310505
+      }
+    },
+    "unpol_a32": {
+      "shared_situations": 96,
+      "passes_sign_test": {
+        "shared_situations": 96,
+        "metric": "passes",
+        "net_branch_delta": 21,
+        "situations_better": 23,
+        "situations_worse": 11,
+        "situations_tied": 62,
+        "sign_test_p_better_one_sided": 0.028806,
+        "sign_test_p_two_sided": 0.057613
+      },
+      "no_edit_reduction_sign_test": {
+        "shared_situations": 96,
+        "metric": "no_edit",
+        "net_branch_delta": -28,
+        "situations_better": 18,
+        "situations_worse": 5,
+        "situations_tied": 73,
+        "sign_test_p_better_one_sided": 0.005311,
+        "sign_test_p_two_sided": 0.010622
+      },
+      "pass_rate_delta_pp": 2.74,
+      "no_edit_delta_pp": -3.65,
+      "valid_tool_call_delta_pp": -0.13,
+      "mean_reply_chars_ratio": 1.002,
+      "wc_flag_reduction_sign_test": {
+        "shared_situations": 96,
+        "metric": "wc_flags",
+        "net_branch_delta": -2,
+        "situations_better": 15,
+        "situations_worse": 12,
+        "situations_tied": 69,
+        "sign_test_p_better_one_sided": 0.350554,
+        "sign_test_p_two_sided": 0.701108
+      }
+    }
+  },
+  "shared_96_situations_head_to_head": {
+    "gemma-4-26b-a4b": {
+      "shared_situations": 96,
+      "branches": 768,
+      "passes": 637,
+      "pass_rate_pct": 82.94,
+      "branches_without_edit": 81,
+      "no_edit_share_pct": 10.55,
+      "conditional_pass_rate_given_edit_pct": 92.72
+    },
+    "pol_a16": {
+      "shared_situations": 96,
+      "branches": 768,
+      "passes": 644,
+      "pass_rate_pct": 83.85,
+      "branches_without_edit": 65,
+      "no_edit_share_pct": 8.46,
+      "conditional_pass_rate_given_edit_pct": 91.61
+    },
+    "pol_a32": {
+      "shared_situations": 96,
+      "branches": 768,
+      "passes": 659,
+      "pass_rate_pct": 85.81,
+      "branches_without_edit": 52,
+      "no_edit_share_pct": 6.77,
+      "conditional_pass_rate_given_edit_pct": 92.04
+    },
+    "unpol_a16": {
+      "shared_situations": 96,
+      "branches": 768,
+      "passes": 645,
+      "pass_rate_pct": 83.98,
+      "branches_without_edit": 62,
+      "no_edit_share_pct": 8.07,
+      "conditional_pass_rate_given_edit_pct": 91.36
+    },
+    "unpol_a32": {
+      "shared_situations": 96,
+      "branches": 768,
+      "passes": 658,
+      "pass_rate_pct": 85.68,
+      "branches_without_edit": 53,
+      "no_edit_share_pct": 6.9,
+      "conditional_pass_rate_given_edit_pct": 92.03
+    }
+  },
+  "per_situation_results": [
+    {
+      "situation_id": "heldout_edit_add-trailing-comma_154_pre_final_edit_t15_501cdb",
+      "task_id": "add-trailing-comma_154",
+      "repo": "asottile/add-trailing-comma",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 15,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_add-trailing-comma_154_pre_final_edit_t18_f2624a",
+      "task_id": "add-trailing-comma_154",
+      "repo": "asottile/add-trailing-comma",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 18,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_add-trailing-comma_178_pre_final_edit_t8_b6e48f",
+      "task_id": "add-trailing-comma_178",
+      "repo": "asottile/add-trailing-comma",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_add-trailing-comma_178_pre_final_edit_t9_ab56e8",
+      "task_id": "add-trailing-comma_178",
+      "repo": "asottile/add-trailing-comma",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_add-trailing-comma_182_pre_final_edit_t14_7ac7c1",
+      "task_id": "add-trailing-comma_182",
+      "repo": "asottile/add-trailing-comma",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 14,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_aioftp_113_pre_final_edit_t11_5105b3",
+      "task_id": "aioftp_113",
+      "repo": "aio-libs/aioftp",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 11,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_aioftp_113_pre_final_edit_t9_f90f3c",
+      "task_id": "aioftp_113",
+      "repo": "aio-libs/aioftp",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_alarmdecoder_60_pre_final_edit_t16_32efcb",
+      "task_id": "alarmdecoder_60",
+      "repo": "nutechsoftware/alarmdecoder",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 16,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_algorithms_402_pre_final_edit_t6_187bad",
+      "task_id": "algorithms_402",
+      "repo": "keon/algorithms",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 6,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_alns_21_pre_final_edit_t7_10f7d5",
+      "task_id": "alns_21",
+      "repo": "N-Wouda/ALNS",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_apig-wsgi_290_pre_final_edit_t5_77c955",
+      "task_id": "apig-wsgi_290",
+      "repo": "adamchainz/apig-wsgi",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 5,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_apprise_1128_pre_final_edit_t21_463b0f",
+      "task_id": "apprise_1128",
+      "repo": "caronc/apprise",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 21,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 6,
+          "no_edits": 2
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_aptly-api-client_71_pre_final_edit_t12_4541f2",
+      "task_id": "aptly-api-client_71",
+      "repo": "gopythongo/aptly-api-client",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 12,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_asgineer_35_pre_final_edit_t13_048193",
+      "task_id": "asgineer_35",
+      "repo": "almarklein/asgineer",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 13,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_ast_decompiler_34_pre_final_edit_t20_75d649",
+      "task_id": "ast_decompiler_34",
+      "repo": "JelleZijlstra/ast_decompiler",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 20,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_athenacli_42_pre_final_edit_t8_8b5123",
+      "task_id": "athenacli_42",
+      "repo": "dbcli/athenacli",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_autorest.python_475_pre_final_edit_t9_2da331",
+      "task_id": "autorest.python_475",
+      "repo": "Azure/autorest.python",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_autorest.python_545_pre_final_edit_t15_f77588",
+      "task_id": "autorest.python_545",
+      "repo": "Azure/autorest.python",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 15,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_axelrod_733_pre_final_edit_t5_00656c",
+      "task_id": "axelrod_733",
+      "repo": "Axelrod-Python/Axelrod",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 5,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 0,
+          "no_edits": 8
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 3,
+          "no_edits": 5
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 3,
+          "no_edits": 5
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_axelrod_733_pre_final_edit_t9_030788",
+      "task_id": "axelrod_733",
+      "repo": "Axelrod-Python/Axelrod",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_bake_98_pre_final_edit_t14_ff272c",
+      "task_id": "bake_98",
+      "repo": "EbodShojaei/bake",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 14,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_borax_21_pre_final_edit_t8_a25f0f",
+      "task_id": "borax_21",
+      "repo": "kinegratii/borax",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_borax_21_pre_final_edit_t8_dce8f6",
+      "task_id": "borax_21",
+      "repo": "kinegratii/borax",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_borax_23_pre_final_edit_t7_e0268a",
+      "task_id": "borax_23",
+      "repo": "kinegratii/borax",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_borax_23_pre_final_edit_t9_0da35b",
+      "task_id": "borax_23",
+      "repo": "kinegratii/borax",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_borgstore_26_pre_final_edit_t7_cbe134",
+      "task_id": "borgstore_26",
+      "repo": "borgbackup/borgstore",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_borgstore_88_pre_final_edit_t8_6c0366",
+      "task_id": "borgstore_88",
+      "repo": "borgbackup/borgstore",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_box-python-sdk_137_pre_final_edit_t4_c0fcf4",
+      "task_id": "box-python-sdk_137",
+      "repo": "box/box-python-sdk",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 4,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_brightway2-analyzer_19_pre_final_edit_t5_c47c63",
+      "task_id": "brightway2-analyzer_19",
+      "repo": "brightway-lca/brightway2-analyzer",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 5,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_cappa_198_pre_final_edit_t11_d84374",
+      "task_id": "cappa_198",
+      "repo": "DanCardin/cappa",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 11,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_cattrs_117_pre_final_edit_t15_30b7d2",
+      "task_id": "cattrs_117",
+      "repo": "Tinche/cattrs",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 15,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_cdlib_235_pre_final_edit_t14_9e41a4",
+      "task_id": "cdlib_235",
+      "repo": "GiulioRossetti/cdlib",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 14,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_cdlib_235_pre_final_edit_t15_1ad971",
+      "task_id": "cdlib_235",
+      "repo": "GiulioRossetti/cdlib",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 15,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_changelog-cli_24_pre_final_edit_t8_3a62ac",
+      "task_id": "changelog-cli_24",
+      "repo": "mc706/changelog-cli",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_checkov_7124_pre_final_edit_t7_c12be1",
+      "task_id": "checkov_7124",
+      "repo": "bridgecrewio/checkov",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_cloud-custodian_6639_pre_final_edit_t7_aed18f",
+      "task_id": "cloud-custodian_6639",
+      "repo": "cloud-custodian/cloud-custodian",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_cmd2_1224_pre_final_edit_t10_8cf96c",
+      "task_id": "cmd2_1224",
+      "repo": "python-cmd2/cmd2",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 10,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_cmd2_1224_pre_final_edit_t14_f5cc3f",
+      "task_id": "cmd2_1224",
+      "repo": "python-cmd2/cmd2",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 14,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_collections-extended_152_pre_final_edit_t3_227b5d",
+      "task_id": "collections-extended_152",
+      "repo": "mlenzen/collections-extended",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 3,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 4,
+          "no_edits": 4
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_collections-extended_152_pre_final_edit_t7_14dc80",
+      "task_id": "collections-extended_152",
+      "repo": "mlenzen/collections-extended",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 0,
+          "no_edits": 8
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 1,
+          "no_edits": 7
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_commitizen_511_pre_final_edit_t13_929365",
+      "task_id": "commitizen_511",
+      "repo": "commitizen-tools/commitizen",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 13,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_compress_pickle_28_pre_final_edit_t13_59f8a6",
+      "task_id": "compress_pickle_28",
+      "repo": "lucianopaz/compress_pickle",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 13,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_compress_pickle_28_pre_final_edit_t19_d4898f",
+      "task_id": "compress_pickle_28",
+      "repo": "lucianopaz/compress_pickle",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 19,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_conductr-cli_514_pre_final_edit_t10_96b9ac",
+      "task_id": "conductr-cli_514",
+      "repo": "typesafehub/conductr-cli",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 10,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_conductr-cli_514_pre_final_edit_t13_812254",
+      "task_id": "conductr-cli_514",
+      "repo": "typesafehub/conductr-cli",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 13,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_configmanager_96_pre_final_edit_t19_62eb76",
+      "task_id": "configmanager_96",
+      "repo": "jbasko/configmanager",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 19,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_conjugate_186_pre_final_edit_t3_11aa6a",
+      "task_id": "conjugate_186",
+      "repo": "williambdean/conjugate",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 3,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_cost-xray_58_pre_final_edit_t11_e683dd",
+      "task_id": "cost-xray_58",
+      "repo": "tigerless-labs/cost-xray",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 11,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_csvw_65_pre_final_edit_t7_81777a",
+      "task_id": "csvw_65",
+      "repo": "cldf/csvw",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_cyclonedx-python_367_pre_final_edit_t9_7b6f4a",
+      "task_id": "cyclonedx-python_367",
+      "repo": "CycloneDX/cyclonedx-python",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_dataclasses-json_346_pre_final_edit_t11_3f9610",
+      "task_id": "dataclasses-json_346",
+      "repo": "lidatong/dataclasses-json",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 11,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_dataclasses-json_346_pre_final_edit_t6_506e70",
+      "task_id": "dataclasses-json_346",
+      "repo": "lidatong/dataclasses-json",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 6,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 1,
+          "no_edits": 7
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 1,
+          "no_edits": 7
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 3,
+          "no_edits": 5
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 1,
+          "no_edits": 7
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_dataclasses-json_394_pre_final_edit_t21_d8b719",
+      "task_id": "dataclasses-json_394",
+      "repo": "lidatong/dataclasses-json",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 21,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_dataclasses-json_426_pre_final_edit_t13_0ed1f9",
+      "task_id": "dataclasses-json_426",
+      "repo": "lidatong/dataclasses-json",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 13,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_dataclasses-json_435_pre_final_edit_t6_76dcf1",
+      "task_id": "dataclasses-json_435",
+      "repo": "lidatong/dataclasses-json",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 6,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_datetime_62_pre_final_edit_t18_237ca4",
+      "task_id": "datetime_62",
+      "repo": "zopefoundation/DateTime",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 18,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_datetime_62_pre_final_edit_t18_74e845",
+      "task_id": "datetime_62",
+      "repo": "zopefoundation/DateTime",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 18,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_dependency-info_6_pre_final_edit_t12_072db9",
+      "task_id": "dependency-info_6",
+      "repo": "Midnighter/dependency-info",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 12,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_dequindre_52_pre_final_edit_t18_981765",
+      "task_id": "dequindre_52",
+      "repo": "vogt4nick/dequindre",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 18,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_django-rich-logging_5_pre_final_edit_t16_909b72",
+      "task_id": "django-rich-logging_5",
+      "repo": "adamghill/django-rich-logging",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 16,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_django-unicorn_578_pre_final_edit_t15_a97429",
+      "task_id": "django-unicorn_578",
+      "repo": "django-commons/django-unicorn",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 15,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_django-unicorn_578_pre_final_edit_t17_2af16c",
+      "task_id": "django-unicorn_578",
+      "repo": "django-commons/django-unicorn",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 17,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_docstring_parser_31_pre_final_edit_t9_d8e97e",
+      "task_id": "docstring_parser_31",
+      "repo": "rr-/docstring_parser",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_emrichen_52_pre_final_edit_t2_e15ecd",
+      "task_id": "emrichen_52",
+      "repo": "con2/emrichen",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 2,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_eth-account_317_pre_final_edit_t17_77eac6",
+      "task_id": "eth-account_317",
+      "repo": "ethereum/eth-account",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 17,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_exchange-metadata-converter_38_pre_final_edit_t15_c74a1b",
+      "task_id": "exchange-metadata-converter_38",
+      "repo": "CODAIT/exchange-metadata-converter",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 15,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_fig2sketch_87_pre_final_edit_t17_e23e25",
+      "task_id": "fig2sketch_87",
+      "repo": "sketch-hq/fig2sketch",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 17,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_fig2sketch_87_pre_final_edit_t18_312930",
+      "task_id": "fig2sketch_87",
+      "repo": "sketch-hq/fig2sketch",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 18,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_fig2sketch_96_pre_final_edit_t17_fcd414",
+      "task_id": "fig2sketch_96",
+      "repo": "sketch-hq/fig2sketch",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 17,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 1,
+          "no_edits": 7
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 1,
+          "no_edits": 7
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 3,
+          "no_edits": 5
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_flask-executor_45_pre_final_edit_t13_3a15bf",
+      "task_id": "flask-executor_45",
+      "repo": "dchevell/flask-executor",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 13,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_flask-executor_45_pre_final_edit_t15_eb0e7a",
+      "task_id": "flask-executor_45",
+      "repo": "dchevell/flask-executor",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 15,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_galgebra_536_pre_final_edit_t7_953967",
+      "task_id": "galgebra_536",
+      "repo": "pygae/galgebra",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 0,
+          "no_edits": 8
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 0,
+          "no_edits": 8
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 0,
+          "no_edits": 8
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 0,
+          "no_edits": 8
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 0,
+          "no_edits": 8
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_galgebra_536_pre_final_edit_t8_47c8b2",
+      "task_id": "galgebra_536",
+      "repo": "pygae/galgebra",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_git-machete_179_pre_final_edit_t7_257cf1",
+      "task_id": "git-machete_179",
+      "repo": "VirtusLab/git-machete",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 7,
+          "no_edits": 1
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_google-auth-library-python_262_pre_final_edit_t10_946ea7",
+      "task_id": "google-auth-library-python_262",
+      "repo": "GoogleCloudPlatform/google-auth-library-python",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 10,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_google-auth-library-python_262_pre_final_edit_t10_daf89d",
+      "task_id": "google-auth-library-python_262",
+      "repo": "GoogleCloudPlatform/google-auth-library-python",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 10,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_google-maps-services-python_374_pre_final_edit_t4_cbe844",
+      "task_id": "google-maps-services-python_374",
+      "repo": "googlemaps/google-maps-services-python",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 4,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_handofcats_15_pre_final_edit_t20_8b7711",
+      "task_id": "handofcats_15",
+      "repo": "podhmo/handofcats",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 20,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_http-prompt_188_pre_final_edit_t7_1f4259",
+      "task_id": "http-prompt_188",
+      "repo": "httpie/http-prompt",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_hyp3-sdk_71_pre_final_edit_t20_428abe",
+      "task_id": "hyp3-sdk_71",
+      "repo": "ASFHyP3/hyp3-sdk",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 20,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_hyp3-sdk_73_pre_final_edit_t9_b81fee",
+      "task_id": "hyp3-sdk_73",
+      "repo": "ASFHyP3/hyp3-sdk",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_icecream_230_pre_final_edit_t12_a52aa1",
+      "task_id": "icecream_230",
+      "repo": "gruns/icecream",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 12,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_icloud_photos_downloader_1060_pre_final_edit_t1_6639e0",
+      "task_id": "icloud_photos_downloader_1060",
+      "repo": "icloud-photos-downloader/icloud_photos_downloader",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 1,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_icloud_photos_downloader_1060_pre_final_edit_t2_294f2d",
+      "task_id": "icloud_photos_downloader_1060",
+      "repo": "icloud-photos-downloader/icloud_photos_downloader",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 2,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_icloud_photos_downloader_1061_pre_final_edit_t6_a2e65e",
+      "task_id": "icloud_photos_downloader_1061",
+      "repo": "icloud-photos-downloader/icloud_photos_downloader",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 6,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_imbox_224_pre_final_edit_t9_31af60",
+      "task_id": "imbox_224",
+      "repo": "martinrusev/imbox",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_jqp_29_pre_first_edit_pass_t5_1f7b59",
+      "task_id": "jqp_29",
+      "repo": "unnonouno/jqp",
+      "fork_kind": "pre_first_edit_pass",
+      "fork_turn": 5,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 3,
+          "no_edits": 5
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_jqp_33_pre_first_edit_pass_t2_299081",
+      "task_id": "jqp_33",
+      "repo": "unnonouno/jqp",
+      "fork_kind": "pre_first_edit_pass",
+      "fork_turn": 2,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 1,
+          "no_edits": 7
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 1,
+          "no_edits": 7
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 1,
+          "no_edits": 7
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_lcls-tools_180_pre_final_edit_t11_628322",
+      "task_id": "lcls-tools_180",
+      "repo": "slaclab/lcls-tools",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 11,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_lenstronomy_721_pre_final_edit_t8_1fc525",
+      "task_id": "lenstronomy_721",
+      "repo": "lenstronomy/lenstronomy",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_md2cf_97_pre_final_edit_t12_9dddfd",
+      "task_id": "md2cf_97",
+      "repo": "iamjackg/md2cf",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 12,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_md2cf_97_pre_final_edit_t6_4faf66",
+      "task_id": "md2cf_97",
+      "repo": "iamjackg/md2cf",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 6,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_metashape_68_pre_final_edit_t11_f8f615",
+      "task_id": "metashape_68",
+      "repo": "podhmo/metashape",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 11,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_metashape_68_pre_final_edit_t8_8df394",
+      "task_id": "metashape_68",
+      "repo": "podhmo/metashape",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_milc_31_pre_final_edit_t13_25df86",
+      "task_id": "milc_31",
+      "repo": "clueboard/milc",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 13,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_mlflow-oidc-auth_99_pre_final_edit_t10_549ec8",
+      "task_id": "mlflow-oidc-auth_99",
+      "repo": "mlflow-oidc/mlflow-oidc-auth",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 10,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_mlflow-oidc-auth_99_pre_final_edit_t12_074329",
+      "task_id": "mlflow-oidc-auth_99",
+      "repo": "mlflow-oidc/mlflow-oidc-auth",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 12,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_mplotutils_136_pre_final_edit_t15_ea2a65",
+      "task_id": "mplotutils_136",
+      "repo": "mathause/mplotutils",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 15,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_mplotutils_136_pre_final_edit_t9_1401d1",
+      "task_id": "mplotutils_136",
+      "repo": "mathause/mplotutils",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_multiconn_archicad_96_pre_final_edit_t17_a44a68",
+      "task_id": "multiconn_archicad_96",
+      "repo": "SzamosiMate/multiconn_archicad",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 17,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_mutagen-tools_23_pre_final_edit_t12_5e221b",
+      "task_id": "mutagen-tools_23",
+      "repo": "naftulikay/mutagen-tools",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 12,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_ncclient_412_pre_final_edit_t7_e3114e",
+      "task_id": "ncclient_412",
+      "repo": "ncclient/ncclient",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 7,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_ncclient_418_pre_final_edit_t8_cd17af",
+      "task_id": "ncclient_418",
+      "repo": "ncclient/ncclient",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_ncclient_485_pre_final_edit_t8_d993a2",
+      "task_id": "ncclient_485",
+      "repo": "ncclient/ncclient",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_neogeny-tatsu_276_pre_final_edit_t2_879bb9",
+      "task_id": "neogeny-tatsu_276",
+      "repo": "neogeny/TatSu",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 2,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_nessclient_29_pre_final_edit_t17_890d78",
+      "task_id": "nessclient_29",
+      "repo": "nickw444/nessclient",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 17,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_nessclient_29_pre_final_edit_t8_6ba1f6",
+      "task_id": "nessclient_29",
+      "repo": "nickw444/nessclient",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_openapi-python-client_1214_pre_final_edit_t9_07dda6",
+      "task_id": "openapi-python-client_1214",
+      "repo": "openapi-generators/openapi-python-client",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 9,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_openapi3_90_pre_final_edit_t15_21470c",
+      "task_id": "openapi3_90",
+      "repo": "Dorthu/openapi3",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 15,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_oras-py_195_pre_final_edit_t12_2a5538",
+      "task_id": "oras-py_195",
+      "repo": "oras-project/oras-py",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 12,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_picosvg_240_pre_final_edit_t11_a100bf",
+      "task_id": "picosvg_240",
+      "repo": "googlefonts/picosvg",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 11,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_picosvg_279_pre_final_edit_t13_0177e0",
+      "task_id": "picosvg_279",
+      "repo": "googlefonts/picosvg",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 13,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 7,
+          "edits": 7,
+          "no_edits": 1
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_pika_964_pre_first_edit_pass_t5_1a910a",
+      "task_id": "pika_964",
+      "repo": "pika/pika",
+      "fork_kind": "pre_first_edit_pass",
+      "fork_turn": 5,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 2,
+          "no_edits": 6
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 0,
+          "edits": 3,
+          "no_edits": 5
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_pip-check-updates_135_pre_final_edit_t10_f3c5cd",
+      "task_id": "pip-check-updates_135",
+      "repo": "zehengl/pip-check-updates",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 10,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_pip-check-updates_135_pre_final_edit_t8_827011",
+      "task_id": "pip-check-updates_135",
+      "repo": "zehengl/pip-check-updates",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 8,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 3,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 1,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_pipdeptree_310_pre_final_edit_t11_41e1b3",
+      "task_id": "pipdeptree_310",
+      "repo": "tox-dev/pipdeptree",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 11,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 5,
+          "edits": 5,
+          "no_edits": 3
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 4,
+          "no_edits": 4
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_pipdeptree_310_pre_final_edit_t14_7343cb",
+      "task_id": "pipdeptree_310",
+      "repo": "tox-dev/pipdeptree",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 14,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 2,
+          "edits": 2,
+          "no_edits": 6
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 6,
+          "edits": 6,
+          "no_edits": 2
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 4,
+          "edits": 4,
+          "no_edits": 4
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_pre-commit-hooks_98_pre_final_edit_t14_2b9829",
+      "task_id": "pre-commit-hooks_98",
+      "repo": "Lucas-C/pre-commit-hooks",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 14,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_pub-ready-plots_20_pre_final_edit_t12_d7c959",
+      "task_id": "pub-ready-plots_20",
+      "repo": "wiseodd/pub-ready-plots",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 12,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    },
+    {
+      "situation_id": "heldout_edit_puzzle_generator_46_pre_final_edit_t15_ac30bf",
+      "task_id": "puzzle_generator_46",
+      "repo": "vil02/puzzle_generator",
+      "fork_kind": "pre_final_edit",
+      "fork_turn": 15,
+      "models": {
+        "gemma-4-26b-a4b": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "pol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a16": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        },
+        "unpol_a32": {
+          "branches": 8,
+          "passes": 8,
+          "edits": 8,
+          "no_edits": 0
+        }
+      }
+    }
+  ]
+}
