@@ -144,6 +144,7 @@
   /* ─── Motion ────────────────────────────────────── */
   --duration-fast: 120ms;
   --duration-normal: 160ms;
+  --duration-focus: 130ms;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* ─── Shadcn compatibility mappings ─────────────── */
@@ -209,14 +210,23 @@
   [role="tab"],
   [role="button"] {
     transition:
-      background-color var(--duration-fast) var(--ease),
-      color var(--duration-fast) var(--ease),
-      border-color var(--duration-fast) var(--ease);
+      background-color var(--duration-focus) var(--ease),
+      color var(--duration-focus) var(--ease),
+      border-color var(--duration-focus) var(--ease);
+  }
+
+  button:hover,
+  [role="tab"]:hover,
+  [role="button"]:hover {
+    border-color: var(--line-strong);
   }
 
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
+    transition:
+      outline-color var(--duration-focus) var(--ease),
+      border-color var(--duration-focus) var(--ease);
   }
 }
 
@@ -357,7 +367,18 @@
 /* ─── Subtle Dark Scrollbars ─── */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2B323D transparent;
+  scrollbar-color: var(--line) transparent;
+  transition: scrollbar-color var(--duration-focus) var(--ease);
+}
+
+.run-content:hover,
+.run-content:focus-within {
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
 }
 
 .no-scrollbar {
