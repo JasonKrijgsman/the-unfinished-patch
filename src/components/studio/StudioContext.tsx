@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { replayEpisodes } from "@/data/bundle";
 import {
@@ -146,7 +146,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setWcmaxView("diff");
     } else if (ep?.category_key === "plain_only_win") {
       setPlainView("diff");
-      setWcmaxView("diff");
+      setWcmaxView("trace");
     } else {
       setPlainView("trace");
       setWcmaxView("diff");
@@ -174,6 +174,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [location.pathname, navigate]
   );
 
+  const didAutoVerifyRef = useRef(false);
+
   const runArtifactVerification = useCallback(async () => {
     setIntegrityState("checking");
     setIntegrityProgress({ completed: 0, total: 8 });
@@ -183,6 +185,18 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setArtifactResults(res.results);
     setIntegrityState(res.state);
   }, []);
+
+  // Automatically verify raw /data/*.json bytes once during client idle time after mount
+  useEffect(() => {
+    if (didAutoVerifyRef.current) return;
+    if (import.meta.env.MODE === "test") return;
+    if (typeof window === "undefined") return;
+    didAutoVerifyRef.current = true;
+    const timer = window.setTimeout(() => {
+      void runArtifactVerification();
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [runArtifactVerification]);
 
   // Global mode keyboard shortcuts: 1..4
   useEffect(() => {

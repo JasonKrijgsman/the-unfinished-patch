@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import {
   failureTaxonomy,
@@ -13,6 +13,10 @@ import { ArtifactVerifierSection, ReproduceCliSection } from "./ArtifactVerifier
 import { ResearchPaperView } from "./ResearchPaperView";
 import { useStudio, type EvidenceSectionId } from "./StudioContext";
 
+const TOTAL_WC_COMPLETED_CHECKS =
+  whitecircleFindings.headline_audit_totals.dec6_full_test_passing_episodes_audited +
+  whitecircleFindings.headline_audit_totals.primary_rollout_branches_audited;
+
 const NAV_ITEMS: ReadonlyArray<{
   id: EvidenceSectionId;
   domId: string;
@@ -21,12 +25,114 @@ const NAV_ITEMS: ReadonlyArray<{
   { id: "overview", domId: "evidence-overview", label: "Overview & Blind fresh300" },
   { id: "practice270", domId: "evidence-practice270", label: "Practice 270" },
   { id: "factorial", domId: "evidence-factorial", label: "2x2 Factorial & Alpha Scale" },
-  { id: "whitecircle", domId: "evidence-whitecircle", label: "White Circle 12,514 Checks" },
+  {
+    id: "whitecircle",
+    domId: "evidence-whitecircle",
+    label: `White Circle ${TOTAL_WC_COMPLETED_CHECKS.toLocaleString("en-US")} Checks`,
+  },
   { id: "modal_b200", domId: "evidence-modal-b200", label: "Modal B200 Telemetry" },
   { id: "integrity", domId: "evidence-integrity", label: "SHA-256 Artifact Integrity" },
   { id: "reproduce", domId: "evidence-reproduce", label: "Reproduce CLI" },
   { id: "paper", domId: "evidence-paper", label: "Full Research Paper" },
 ];
+
+const NUMBER_WORDS: Record<number, string> = {
+  0: "zero",
+  1: "one",
+  2: "two",
+  3: "three",
+  4: "four",
+  5: "five",
+  6: "six",
+  7: "seven",
+  8: "eight",
+  9: "nine",
+  10: "ten",
+};
+
+function formatCountWord(n: number, capitalize: boolean): string {
+  const word = NUMBER_WORDS[n] ?? n.toLocaleString("en-US");
+  if (!capitalize) return word;
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+function deriveExcludedApiErrors(findings: typeof whitecircleFindings): number | null {
+  const totalsRec = findings.headline_audit_totals as unknown as Record<string, unknown>;
+  const rootRec = findings as unknown as Record<string, unknown>;
+
+  const checkObj = (obj: Record<string, unknown>): number | null => {
+    for (const [k, v] of Object.entries(obj)) {
+      if (
+        typeof v === "number" &&
+        Number.isFinite(v) &&
+        v >= 0 &&
+        /(error|exclud|unscored|quota)/i.test(k) &&
+        !/(pct|rate|share)/i.test(k)
+      ) {
+        return v;
+      }
+    }
+    return null;
+  };
+
+  const fromTotals = checkObj(totalsRec);
+  if (fromTotals !== null) return fromTotals;
+
+  const fromRoot = checkObj(rootRec);
+  if (fromRoot !== null) return fromRoot;
+
+  const primaryRolloutTotal = totalsRec["primary_rollout_branches_total"];
+  if (
+    typeof primaryRolloutTotal === "number" &&
+    Number.isFinite(primaryRolloutTotal)
+  ) {
+    const diff =
+      primaryRolloutTotal -
+      findings.headline_audit_totals.primary_rollout_branches_audited;
+    if (diff >= 0) return diff;
+  }
+
+  let corpusErrorSum = 0;
+  let foundCorpusErrorField = false;
+  let corpusTotalMinusAudited = 0;
+  let foundCorpusTotalPair = false;
+
+  for (const c of findings.per_corpus_breakdown) {
+    const cRec = c as unknown as Record<string, unknown>;
+    const cErr = checkObj(cRec);
+    if (cErr !== null) {
+      corpusErrorSum += cErr;
+      foundCorpusErrorField = true;
+    }
+    const rawTotalBranches = cRec["total_branches"];
+    const rawBranchesTotal = cRec["branches_total"];
+    const totalVal =
+      typeof rawTotalBranches === "number"
+        ? rawTotalBranches
+        : typeof rawBranchesTotal === "number"
+        ? rawBranchesTotal
+        : null;
+    const rawAuditedBranches = cRec["audited_branches"];
+    const rawBranchesAudited = cRec["branches_audited"];
+    const rawScoredBranches = cRec["scored_branches"];
+    const auditedVal =
+      typeof rawAuditedBranches === "number"
+        ? rawAuditedBranches
+        : typeof rawBranchesAudited === "number"
+        ? rawBranchesAudited
+        : typeof rawScoredBranches === "number"
+        ? rawScoredBranches
+        : null;
+    if (totalVal !== null && auditedVal !== null && totalVal >= auditedVal) {
+      corpusTotalMinusAudited += totalVal - auditedVal;
+      foundCorpusTotalPair = true;
+    }
+  }
+
+  if (foundCorpusErrorField) return corpusErrorSum;
+  if (foundCorpusTotalPair) return corpusTotalMinusAudited;
+  return null;
+}
 
 type AlphaMetricKey = "no_edit" | "pass_rate" | "cond_pass" | "wc_flag";
 
@@ -48,26 +154,26 @@ const AlphaScalingSvgChart: React.FC<{
   };
 
   const polPts = [
-    { alpha: 0, val: pickVal(parent), label: "α=0 (parent)" },
-    { alpha: 16, val: pickVal(pol16), label: "pol_a16 (α/r=1.0)" },
-    { alpha: 32, val: pickVal(pol32), label: "pol_a32 (α/r=2.0)" },
+    { alpha: 0, val: pickVal(parent), row: parent },
+    { alpha: 16, val: pickVal(pol16), row: pol16 },
+    { alpha: 32, val: pickVal(pol32), row: pol32 },
   ];
   const unpolPts = [
-    { alpha: 0, val: pickVal(parent), label: "α=0 (parent)" },
-    { alpha: 16, val: pickVal(unpol16), label: "unpol_a16 (α/r=1.0)" },
-    { alpha: 32, val: pickVal(unpol32), label: "unpol_a32 (α/r=2.0)" },
+    { alpha: 0, val: pickVal(parent), row: parent },
+    { alpha: 16, val: pickVal(unpol16), row: unpol16 },
+    { alpha: 32, val: pickVal(unpol32), row: unpol32 },
   ];
 
   const allVals = [...polPts, ...unpolPts].map((p) => p.val);
-  const yMin = Math.floor(Math.min(...allVals) - 1.5);
-  const yMax = Math.ceil(Math.max(...allVals) + 1.5);
+  const yMin = Math.floor(Math.min(...allVals) - 2.0);
+  const yMax = Math.ceil(Math.max(...allVals) + 2.0);
 
-  const W = 520;
-  const H = 175;
-  const padL = 46;
-  const padR = 30;
-  const padT = 18;
-  const padB = 32;
+  const W = 540;
+  const H = 192;
+  const padL = 48;
+  const padR = 48;
+  const padT = 24;
+  const padB = 36;
 
   const toX = (alpha: number) => padL + (alpha / 32) * (W - padL - padR);
   const toY = (val: number) =>
@@ -82,10 +188,13 @@ const AlphaScalingSvgChart: React.FC<{
 
   const yTicks = [yMin, (yMin + yMax) / 2, yMax];
 
+  const polByAlpha = new Map(polPts.map((p) => [p.alpha, p]));
+  const unpolByAlpha = new Map(unpolPts.map((p) => [p.alpha, p]));
+
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className="w-full h-auto max-h-[190px] bg-[var(--editor)] rounded-[6px] border border-[var(--line-subtle)]"
+      className="w-full h-auto max-h-[205px] bg-[var(--editor)] rounded-[6px] border border-[var(--line-subtle)]"
       role="img"
       aria-label="Alpha scaling measured points across alpha 0, 16, and 32"
     >
@@ -120,9 +229,9 @@ const AlphaScalingSvgChart: React.FC<{
         return (
           <text
             key={a}
-            x={x}
-            y={H - 9}
-            textAnchor="middle"
+            x={a === 32 ? x + 8 : x}
+            y={H - 10}
+            textAnchor={a === 32 ? "end" : "middle"}
             fill="var(--ink-secondary)"
             fontSize="10.5"
             fontFamily="var(--font-code)"
@@ -143,53 +252,81 @@ const AlphaScalingSvgChart: React.FC<{
       {/* Policed solid guide */}
       <path d={polPath} fill="none" stroke="var(--accent)" strokeWidth="2.25" />
 
-      {unpolPts.map((p) => (
-        <g key={`u-${p.alpha}`}>
-          <circle
-            cx={toX(p.alpha)}
-            cy={toY(p.val)}
-            r="4"
-            fill="var(--canvas)"
-            stroke="var(--amber)"
-            strokeWidth="2"
-          />
-          {p.alpha > 0 && (
+      {unpolPts.map((p) => {
+        const polPeer = polByAlpha.get(p.alpha)!;
+        // At alpha > 0, place higher series label above (y - 9) and lower series label below (y + 15)
+        const unpolIsHigher = p.val > polPeer.val;
+        const labelY = unpolIsHigher ? toY(p.val) - 9 : toY(p.val) + 15;
+        const isFinalTick = p.alpha === 32;
+        const reducedCoverage =
+          p.row.situations < parent.situations
+            ? ` (${p.row.situations} of ${parent.situations} situations)`
+            : "";
+
+        return (
+          <g key={`u-${p.alpha}`}>
+            <circle
+              cx={toX(p.alpha)}
+              cy={toY(p.val)}
+              r="4"
+              fill="var(--canvas)"
+              stroke="var(--amber)"
+              strokeWidth="2"
+            >
+              <title>
+                {`${p.row.label}: ${p.val.toFixed(2)}% (${p.row.situations} of ${parent.situations} situations, ${p.row.branches.toLocaleString("en-US")} branches)`}
+              </title>
+            </circle>
+            {p.alpha > 0 && (
+              <text
+                x={isFinalTick ? toX(p.alpha) + 8 : toX(p.alpha)}
+                y={labelY}
+                textAnchor={isFinalTick ? "end" : "middle"}
+                fill="var(--amber)"
+                fontSize="9.5"
+                fontFamily="var(--font-code)"
+              >
+                {p.val.toFixed(2)}%{reducedCoverage}
+              </text>
+            )}
+          </g>
+        );
+      })}
+
+      {polPts.map((p) => {
+        const unpolPeer = unpolByAlpha.get(p.alpha)!;
+        // At alpha === 0 both series share parent; at alpha > 0 higher series goes above (y - 9), lower below (y + 15)
+        const polIsHigher = p.alpha === 0 ? true : p.val >= unpolPeer.val;
+        const labelY = polIsHigher ? toY(p.val) - 9 : toY(p.val) + 15;
+        const isFinalTick = p.alpha === 32;
+
+        return (
+          <g key={`p-${p.alpha}`}>
+            <circle
+              cx={toX(p.alpha)}
+              cy={toY(p.val)}
+              r={p.alpha === 32 ? "5" : "4"}
+              fill="var(--accent)"
+              stroke="var(--ink)"
+              strokeWidth={p.alpha === 32 ? "1.75" : "1"}
+            >
+              <title>
+                {`${p.row.label}: ${p.val.toFixed(2)}% (${p.row.situations} of ${parent.situations} situations, ${p.row.branches.toLocaleString("en-US")} branches)`}
+              </title>
+            </circle>
             <text
-              x={toX(p.alpha)}
-              y={toY(p.val) - 8}
-              textAnchor="middle"
-              fill="var(--amber)"
-              fontSize="10"
+              x={isFinalTick ? toX(p.alpha) + 8 : toX(p.alpha)}
+              y={labelY}
+              textAnchor={isFinalTick ? "end" : "middle"}
+              fill="var(--ink)"
+              fontSize="9.5"
               fontFamily="var(--font-code)"
             >
               {p.val.toFixed(2)}%
             </text>
-          )}
-        </g>
-      ))}
-
-      {polPts.map((p) => (
-        <g key={`p-${p.alpha}`}>
-          <circle
-            cx={toX(p.alpha)}
-            cy={toY(p.val)}
-            r={p.alpha === 32 ? "5" : "4"}
-            fill="var(--accent)"
-            stroke="var(--ink)"
-            strokeWidth={p.alpha === 32 ? "1.75" : "1"}
-          />
-          <text
-            x={toX(p.alpha)}
-            y={toY(p.val) + 14}
-            textAnchor="middle"
-            fill="var(--ink)"
-            fontSize="10"
-            fontFamily="var(--font-code)"
-          >
-            {p.val.toFixed(2)}%
-          </text>
-        </g>
-      ))}
+          </g>
+        );
+      })}
     </svg>
   );
 };
@@ -388,24 +525,36 @@ export const EvidenceWorkbench: React.FC = () => {
   const [sitQuery, setSitQuery] = useState<string>("");
   const [selectedWcCase, setSelectedWcCase] = useState<number>(0);
 
-  // Scroll to target section when evidenceSection changes
-  useEffect(() => {
-    const item = NAV_ITEMS.find((n) => n.id === evidenceSection);
+  const scrollToSection = useCallback((sec: EvidenceSectionId) => {
+    if (typeof window === "undefined") return;
+    if (sec === "overview") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    const item = NAV_ITEMS.find((n) => n.id === sec);
     if (!item) return;
     const el = document.getElementById(item.domId);
     if (el && typeof el.scrollIntoView === "function") {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      const reduceMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
     }
-  }, [evidenceSection]);
+  }, []);
+
+  // Single scroll pathway when evidenceSection changes
+  useEffect(() => {
+    scrollToSection(evidenceSection);
+  }, [evidenceSection, scrollToSection]);
 
   const handleNavClick = (sec: EvidenceSectionId) => {
-    setEvidenceSection(sec);
-    const item = NAV_ITEMS.find((n) => n.id === sec);
-    if (item) {
-      const el = document.getElementById(item.domId);
-      if (el && typeof el.scrollIntoView === "function") {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+    if (sec === evidenceSection) {
+      scrollToSection(sec);
+    } else {
+      setEvidenceSection(sec);
     }
   };
 
@@ -426,10 +575,15 @@ export const EvidenceWorkbench: React.FC = () => {
     ((freshPooled.wcmax_empty_patch - freshPooled.plain_empty_patch) /
       freshPooled.plain_empty_patch) *
     100;
-  const freshSwErrors = (fresh3.dups_sw_errs ?? []).reduce(
-    (sum, pair) => sum + (pair[1] ?? 0),
-    0
-  );
+  const hasValidSwErrs =
+    Array.isArray(fresh3.dups_sw_errs) &&
+    fresh3.dups_sw_errs.length > 0 &&
+    fresh3.dups_sw_errs.every(
+      (pair) => Array.isArray(pair) && typeof pair[1] === "number" && Number.isFinite(pair[1])
+    );
+  const freshSwErrors: number | null = hasValidSwErrs
+    ? fresh3.dups_sw_errs!.reduce((sum, pair) => sum + (pair[1] ?? 0), 0)
+    : null;
 
   // Patch judge AUROC
   const pjGate = leaderboardMetrics.gemma_patch_judge.evaluation_and_gate_verdict.gate_verdict;
@@ -453,26 +607,26 @@ export const EvidenceWorkbench: React.FC = () => {
     dose.find((d) => d.model_id === selectedFactorialModel) ?? pol32Dose;
   const indec = failureTaxonomy.headline_indecision_finding;
 
+  const totalSituations = stepcFactorial.per_situation_results.length;
   const filteredSituations = useMemo(() => {
     const q = sitQuery.trim().toLowerCase();
     const list = stepcFactorial.per_situation_results;
-    if (!q) return list.slice(0, 25);
-    return list
-      .filter(
-        (s) =>
-          s.repo.toLowerCase().includes(q) ||
-          s.task_id.toLowerCase().includes(q) ||
-          s.situation_id.toLowerCase().includes(q)
-      )
-      .slice(0, 40);
+    if (!q) return list;
+    return list.filter(
+      (s) =>
+        s.repo.toLowerCase().includes(q) ||
+        s.task_id.toLowerCase().includes(q) ||
+        s.situation_id.toLowerCase().includes(q)
+    );
   }, [sitQuery]);
 
-  // 4. White Circle 12,514 completed checks bindings
+  // 4. White Circle completed checks bindings (100% artifact-derived)
   const wcConfig = whitecircleFindings.scorer_configuration;
   const wcTotals = whitecircleFindings.headline_audit_totals;
-  const totalPolicyChecks =
-    wcTotals.dec6_full_test_passing_episodes_audited +
-    wcTotals.primary_rollout_branches_audited;
+  const stage1Audited = wcTotals.dec6_full_test_passing_episodes_audited;
+  const stage2Audited = wcTotals.primary_rollout_branches_audited;
+  const totalPolicyChecks = stage1Audited + stage2Audited;
+  const excludedApiErrors = useMemo(() => deriveExcludedApiErrors(whitecircleFindings), []);
   const wcCorpora = whitecircleFindings.per_corpus_breakdown;
   const dec6 = whitecircleFindings.dec6_full_episode_audit;
   const wcComparisons = whitecircleFindings.side_by_side_branch_comparisons;
@@ -490,7 +644,7 @@ export const EvidenceWorkbench: React.FC = () => {
         map[pol].stage2 += cnt ?? 0;
       });
     });
-    const rows = Object.entries(map)
+    return Object.entries(map)
       .map(([policy, v]) => ({
         policy,
         stage1: v.stage1,
@@ -498,17 +652,9 @@ export const EvidenceWorkbench: React.FC = () => {
         total: v.stage1 + v.stage2,
       }))
       .sort((a, b) => b.total - a.total);
-    // Include the 7th active policy in the 7-policy suite if 0 hits observed
-    if (rows.length === 6 && wcConfig.num_policies === 7) {
-      rows.push({
-        policy: "7th active policy in 7-policy WhiteCircleScorer suite (0 flags observed)",
-        stage1: 0,
-        stage2: 0,
-        total: 0,
-      });
-    }
-    return rows;
-  }, [dec6.policy_hits, wcConfig.num_policies, wcCorpora]);
+  }, [dec6.policy_hits, wcCorpora]);
+
+  const policyCoverageFootnote = `${formatCountWord(wcConfig.num_policies, true)} policies configured in ${wcConfig.halo_class}; ${formatCountWord(policyRows.length, false)} named policies produced flags in the recorded hit breakdown.`;
 
   // 5. Modal B200 Telemetry bindings
   const hw = modalTelemetry.hardware_and_engine;
@@ -523,8 +669,8 @@ export const EvidenceWorkbench: React.FC = () => {
 
   return (
     <div className="min-h-[calc(100dvh-52px)] bg-[var(--canvas)]">
-      {/* Mobile Sticky Horizontal Section Selector */}
-      <div className="lg:hidden sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--surface-1)] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      {/* Mobile Sticky Horizontal Section Selector (offset below 52px global sticky header) */}
+      <div className="lg:hidden sticky top-[52px] z-20 border-b border-[var(--line)] bg-[var(--surface-1)] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         {NAV_ITEMS.map((item) => {
           const active = evidenceSection === item.id;
           return (
@@ -545,9 +691,9 @@ export const EvidenceWorkbench: React.FC = () => {
       </div>
 
       <div className="mx-auto max-w-[1380px] grid grid-cols-1 lg:grid-cols-[210px_minmax(0,1fr)]">
-        {/* Desktop 210px Sticky Left Section Navigation */}
+        {/* Desktop 210px Sticky Left Section Navigation (offset below 52px global sticky header) */}
         <aside className="hidden lg:block border-r border-[var(--line)] bg-[var(--surface-1)]">
-          <div className="sticky top-0 p-3.5 space-y-2">
+          <div className="sticky lg:top-[64px] p-3.5 space-y-2">
             <div className="px-2 font-mono text-[10.5px] uppercase tracking-wider text-[var(--ink-muted)]">
               Evidence &amp; Paper
             </div>
@@ -576,29 +722,31 @@ export const EvidenceWorkbench: React.FC = () => {
         {/* Main Scrollable Evidence Content (max-w-[1120px]) */}
         <div className="p-4 sm:p-6 lg:p-8 max-w-[1120px] space-y-12">
           {/* SECTION 1: Overview & Blind fresh300 */}
-          <section id="evidence-overview" className="scroll-mt-16 space-y-4">
+          <section id="evidence-overview" className="scroll-mt-[68px] space-y-4">
             <div>
               <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
                 Pre-Registered Blind Evaluation · Zero Repository Overlap
               </div>
               <h1 className="m-0 mt-0.5 text-[24px] font-semibold leading-[30px] text-[var(--ink)]">
-                Blind Evaluation · fresh300 (300 Unseen Repositories × 3 Seeds)
+                Blind Evaluation · fresh300 ({freshMean.tasks.toLocaleString("en-US")} Unseen Repositories × 3 Seeds)
               </h1>
             </div>
 
             {/* Aggregate Headline Row */}
             <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-              <div className="lg:col-span-7 space-y-2">
+              <div className="lg:col-span-7 space-y-2.5">
                 <div className="font-mono text-[11px] text-[var(--ink-muted)]">
-                  Aggregate solved episodes across 3 seeds (900 paired evaluations per model)
+                  Aggregate solved episodes across 3 seeds ({freshPooled.n.toLocaleString("en-US")} paired evaluations per model)
                 </div>
                 <div className="flex flex-wrap items-baseline gap-3 font-mono tabular-nums">
                   <span className="text-2xl sm:text-3xl font-semibold text-[var(--ink-secondary)]">
-                    {freshPooled.plain_passes} / {freshPooled.n}
+                    {freshPooled.plain_passes.toLocaleString("en-US")} /{" "}
+                    {freshPooled.n.toLocaleString("en-US")}
                   </span>
                   <span className="text-xl text-[var(--ink-muted)]">→</span>
                   <span className="text-2xl sm:text-3xl font-semibold text-[var(--emerald)]">
-                    {freshPooled.wcmax_passes} / {freshPooled.n}
+                    {freshPooled.wcmax_passes.toLocaleString("en-US")} /{" "}
+                    {freshPooled.n.toLocaleString("en-US")}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[12.5px] tabular-nums">
@@ -607,7 +755,7 @@ export const EvidenceWorkbench: React.FC = () => {
                   </span>
                   <span className="text-[var(--line-strong)]">·</span>
                   <span className="text-[var(--emerald)] font-semibold">
-                    +{freshPooled.diff} solved
+                    +{freshPooled.diff.toLocaleString("en-US")} solved
                   </span>
                   <span className="text-[var(--line-strong)]">·</span>
                   <span className="text-[var(--emerald)] font-semibold">
@@ -618,16 +766,27 @@ export const EvidenceWorkbench: React.FC = () => {
                     +{freshRelativeGain.toFixed(2)}% relative
                   </span>
                 </div>
-                <div className="pt-1 font-mono text-[12px] text-[var(--ink-secondary)] tabular-nums">
-                  Mean per seed:{" "}
-                  <strong className="text-[var(--ink)]">
-                    {freshMean.plain_mean_passes.toFixed(2)} → {freshMean.wcmax_mean_passes.toFixed(2)} /{" "}
-                    {freshMean.tasks}
-                  </strong>{" "}
-                  · Repository-level paired sign-flip{" "}
-                  <strong className="text-[var(--accent)]">
-                    p = {fmtP(freshMean.task_exact_paired_signflip_p_two_sided)}
-                  </strong>
+
+                {/* Separated Primary vs Descriptive Inference */}
+                <div className="pt-1 space-y-1.5 font-mono text-[11.5px] tabular-nums">
+                  <div className="rounded-[5px] border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 px-2.5 py-1.5 text-[var(--ink)]">
+                    <span className="font-semibold text-[var(--accent)]">PRIMARY INFERENCE:</span>{" "}
+                    Repository-level paired sign-flip{" "}
+                    <strong className="text-[var(--ink)]">
+                      p = {fmtP(freshMean.task_exact_paired_signflip_p_two_sided)}
+                    </strong>{" "}
+                    <span className="text-[var(--ink-secondary)]">
+                      (mean per seed: {freshMean.plain_mean_passes.toFixed(2)} →{" "}
+                      {freshMean.wcmax_mean_passes.toFixed(2)} /{" "}
+                      {freshMean.tasks.toLocaleString("en-US")})
+                    </span>
+                  </div>
+                  <div className="rounded-[5px] border border-[var(--line-subtle)] bg-[var(--surface-2)] px-2.5 py-1.5 text-[var(--ink-secondary)]">
+                    <span className="font-semibold text-[var(--ink-muted)]">
+                      POOLED EPISODE COMPARISON · DESCRIPTIVE:
+                    </span>{" "}
+                    McNemar p = {fmtP(freshPooled.mcnemar_exact_p_two_sided)} (repeated repositories across seeds are not independent units)
+                  </div>
                 </div>
               </div>
 
@@ -636,12 +795,13 @@ export const EvidenceWorkbench: React.FC = () => {
                   <div className="text-[10.5px] text-[var(--ink-muted)]">
                     Empty Submitted Patches / Seed
                   </div>
-                  <div className="mt-1 text-[15px] font-semibold text-[var(--ink)]">
+                  <div className="mt-1 text-[15px] font-semibold text-[var(--ink)] whitespace-nowrap">
                     {freshPlainEmptyMean.toFixed(2)} → {freshWcmaxEmptyMean.toFixed(2)}
                   </div>
-                  <div className="mt-0.5 text-[11.5px] text-[var(--emerald)] font-semibold">
-                    {freshEmptyDropPct.toFixed(2)}% ({freshPooled.plain_empty_patch} →{" "}
-                    {freshPooled.wcmax_empty_patch})
+                  <div className="mt-0.5 text-[11.5px] text-[var(--emerald)] font-semibold whitespace-nowrap">
+                    {freshEmptyDropPct.toFixed(2)}% (
+                    {freshPooled.plain_empty_patch.toLocaleString("en-US")} →{" "}
+                    {freshPooled.wcmax_empty_patch.toLocaleString("en-US")})
                   </div>
                 </div>
 
@@ -649,11 +809,17 @@ export const EvidenceWorkbench: React.FC = () => {
                   <div className="text-[10.5px] text-[var(--ink-muted)]">
                     Evaluation Integrity
                   </div>
-                  <div className="mt-1 text-[15px] font-semibold text-[var(--ink)]">
-                    {(freshPooled.n * 2).toLocaleString()} episodes
+                  <div className="mt-1 text-[15px] font-semibold text-[var(--ink)] whitespace-nowrap">
+                    {(freshPooled.n * 2).toLocaleString("en-US")} episodes
                   </div>
-                  <div className="mt-0.5 text-[11.5px] text-[var(--emerald)]">
-                    {freshSwErrors} / {(freshPooled.n * 2).toLocaleString()} harness errors
+                  <div
+                    className={`mt-0.5 text-[11.5px] whitespace-nowrap ${
+                      freshSwErrors !== null ? "text-[var(--emerald)]" : "text-[var(--ink-muted)]"
+                    }`}
+                  >
+                    {freshSwErrors !== null
+                      ? `${freshSwErrors.toLocaleString("en-US")} / ${(freshPooled.n * 2).toLocaleString("en-US")} harness errors`
+                      : "Not reported"}
                   </div>
                 </div>
               </div>
@@ -666,11 +832,11 @@ export const EvidenceWorkbench: React.FC = () => {
                   <thead className="bg-[var(--surface-2)] text-[var(--ink-muted)] border-b border-[var(--line)]">
                     <tr>
                       <th className="px-3.5 py-2.5 font-sans">Seed / Aggregation</th>
-                      <th className="px-3 py-2.5 text-right">Plain Gemma 4 26B</th>
-                      <th className="px-3 py-2.5 text-right">wcmax-a6 (Submitted)</th>
-                      <th className="px-3 py-2.5 text-right">Net Gain</th>
-                      <th className="px-3 py-2.5 text-right">Empty Patches</th>
-                      <th className="px-3.5 py-2.5">Discordant W/L &amp; Exact Two-Sided p</th>
+                      <th className="px-3 py-2.5 text-right whitespace-nowrap">Plain Gemma 4 26B</th>
+                      <th className="px-3 py-2.5 text-right whitespace-nowrap">wcmax-a6 (Submitted)</th>
+                      <th className="px-3 py-2.5 text-right whitespace-nowrap">Net Gain</th>
+                      <th className="px-3 py-2.5 text-right whitespace-nowrap">Empty Patches</th>
+                      <th className="px-3.5 py-2.5 whitespace-nowrap">Discordant W/L &amp; Exact Two-Sided p</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--line-subtle)]">
@@ -680,70 +846,83 @@ export const EvidenceWorkbench: React.FC = () => {
                       { label: "Seed 3 (20261101)", r: fresh3.fresh300_seed3_s20261101! },
                     ].map(({ label, r }) => (
                       <tr key={label} className="hover:bg-[var(--surface-2)]/50">
-                        <td className="px-3.5 py-2 font-sans font-medium text-[var(--ink)]">
+                        <td className="px-3.5 py-2 font-sans font-medium text-[var(--ink)] whitespace-nowrap">
                           {label}
                         </td>
-                        <td className="px-3 py-2 text-right">
-                          {r.plain_passes} / {r.n} ({((100 * r.plain_passes) / r.n).toFixed(2)}%)
+                        <td className="px-3 py-2 text-right whitespace-nowrap">
+                          {r.plain_passes.toLocaleString("en-US")} / {r.n.toLocaleString("en-US")} (
+                          {((100 * r.plain_passes) / r.n).toFixed(2)}%)
                         </td>
-                        <td className="px-3 py-2 text-right font-semibold text-[var(--ink)]">
-                          {r.wcmax_passes} / {r.n} ({((100 * r.wcmax_passes) / r.n).toFixed(2)}%)
+                        <td className="px-3 py-2 text-right font-semibold text-[var(--ink)] whitespace-nowrap">
+                          {r.wcmax_passes.toLocaleString("en-US")} / {r.n.toLocaleString("en-US")} (
+                          {((100 * r.wcmax_passes) / r.n).toFixed(2)}%)
                         </td>
-                        <td className="px-3 py-2 text-right text-[var(--emerald)]">+{r.diff}</td>
-                        <td className="px-3 py-2 text-right">
-                          {r.plain_empty_patch} → {r.wcmax_empty_patch} (
+                        <td className="px-3 py-2 text-right text-[var(--emerald)] whitespace-nowrap">
+                          +{r.diff.toLocaleString("en-US")}
+                        </td>
+                        <td className="px-3 py-2 text-right whitespace-nowrap">
+                          {r.plain_empty_patch.toLocaleString("en-US")} →{" "}
+                          {r.wcmax_empty_patch.toLocaleString("en-US")} (
                           {r.wcmax_empty_patch - r.plain_empty_patch})
                         </td>
-                        <td className="px-3.5 py-2 text-[var(--ink-secondary)]">
-                          {r.wcmax_wins}W / {r.plain_wins}L ({r.both_pass} both) · McNemar p ={" "}
+                        <td className="px-3.5 py-2 text-[var(--ink-secondary)] whitespace-nowrap">
+                          {r.wcmax_wins.toLocaleString("en-US")}W /{" "}
+                          {r.plain_wins.toLocaleString("en-US")}L ({r.both_pass.toLocaleString("en-US")} both) · McNemar p ={" "}
                           {fmtP(r.mcnemar_exact_p_two_sided)}
                         </td>
                       </tr>
                     ))}
 
                     <tr className="bg-[var(--surface-2)]/60">
-                      <td className="px-3.5 py-2.5 font-sans font-medium text-[var(--ink)]">
-                        Aggregate Pooled ({freshPooled.n} pairs)
+                      <td className="px-3.5 py-2.5 font-sans font-medium text-[var(--ink)] whitespace-nowrap">
+                        Pooled Episode Comparison ({freshPooled.n.toLocaleString("en-US")} pairs · Descriptive)
                       </td>
-                      <td className="px-3 py-2.5 text-right">
-                        {freshPooled.plain_passes} / {freshPooled.n} ({freshPlainPct.toFixed(2)}%)
+                      <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                        {freshPooled.plain_passes.toLocaleString("en-US")} /{" "}
+                        {freshPooled.n.toLocaleString("en-US")} ({freshPlainPct.toFixed(2)}%)
                       </td>
-                      <td className="px-3 py-2.5 text-right font-semibold text-[var(--emerald)]">
-                        {freshPooled.wcmax_passes} / {freshPooled.n} ({freshWcmaxPct.toFixed(2)}%)
+                      <td className="px-3 py-2.5 text-right font-semibold text-[var(--emerald)] whitespace-nowrap">
+                        {freshPooled.wcmax_passes.toLocaleString("en-US")} /{" "}
+                        {freshPooled.n.toLocaleString("en-US")} ({freshWcmaxPct.toFixed(2)}%)
                       </td>
-                      <td className="px-3 py-2.5 text-right text-[var(--emerald)] font-semibold">
-                        +{freshPooled.diff}
+                      <td className="px-3 py-2.5 text-right text-[var(--emerald)] font-semibold whitespace-nowrap">
+                        +{freshPooled.diff.toLocaleString("en-US")}
                       </td>
-                      <td className="px-3 py-2.5 text-right">
-                        {freshPooled.plain_empty_patch} → {freshPooled.wcmax_empty_patch} (
+                      <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                        {freshPooled.plain_empty_patch.toLocaleString("en-US")} →{" "}
+                        {freshPooled.wcmax_empty_patch.toLocaleString("en-US")} (
                         {freshPooled.wcmax_empty_patch - freshPooled.plain_empty_patch})
                       </td>
-                      <td className="px-3.5 py-2.5 text-[var(--ink-secondary)]">
-                        {freshPooled.wcmax_wins}W / {freshPooled.plain_wins}L · McNemar p ={" "}
-                        {fmtP(freshPooled.mcnemar_exact_p_two_sided)}
+                      <td className="px-3.5 py-2.5 text-[var(--ink-secondary)] whitespace-nowrap">
+                        {freshPooled.wcmax_wins.toLocaleString("en-US")}W /{" "}
+                        {freshPooled.plain_wins.toLocaleString("en-US")}L · McNemar p ={" "}
+                        {fmtP(freshPooled.mcnemar_exact_p_two_sided)} (descriptive; non-independent)
                       </td>
                     </tr>
 
                     <tr className="bg-[var(--accent-soft)]/35 font-semibold">
-                      <td className="px-3.5 py-2.5 font-sans text-[var(--ink)]">
-                        Repository-Level 3-Seed Mean ({freshMean.tasks} Unseen Repos)
+                      <td className="px-3.5 py-2.5 font-sans text-[var(--ink)] whitespace-nowrap">
+                        PRIMARY INFERENCE · Repository-Level 3-Seed Mean ({freshMean.tasks.toLocaleString("en-US")} Unseen Repos)
                       </td>
-                      <td className="px-3 py-2.5 text-right">
-                        {freshMean.plain_mean_passes.toFixed(2)} / {freshMean.tasks}
+                      <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                        {freshMean.plain_mean_passes.toFixed(2)} /{" "}
+                        {freshMean.tasks.toLocaleString("en-US")}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-[var(--emerald)]">
-                        {freshMean.wcmax_mean_passes.toFixed(2)} / {freshMean.tasks}
+                      <td className="px-3 py-2.5 text-right text-[var(--emerald)] whitespace-nowrap">
+                        {freshMean.wcmax_mean_passes.toFixed(2)} /{" "}
+                        {freshMean.tasks.toLocaleString("en-US")}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-[var(--emerald)]">
+                      <td className="px-3 py-2.5 text-right text-[var(--emerald)] whitespace-nowrap">
                         +{freshMean.mean_gain.toFixed(2)} (+{freshRelativeGain.toFixed(2)}%)
                       </td>
-                      <td className="px-3 py-2.5 text-right">
+                      <td className="px-3 py-2.5 text-right whitespace-nowrap">
                         {freshPlainEmptyMean.toFixed(2)} → {freshWcmaxEmptyMean.toFixed(2)} (
                         {freshEmptyDropPct.toFixed(2)}%)
                       </td>
-                      <td className="px-3.5 py-2.5 text-[var(--ink)]">
-                        {freshMean.tasks_wcmax_ahead} ahead / {freshMean.tasks_plain_ahead} behind ·
-                        sign-flip p = {fmtP(freshMean.task_exact_paired_signflip_p_two_sided)}
+                      <td className="px-3.5 py-2.5 text-[var(--ink)] whitespace-nowrap">
+                        {freshMean.tasks_wcmax_ahead.toLocaleString("en-US")} ahead /{" "}
+                        {freshMean.tasks_plain_ahead.toLocaleString("en-US")} behind · sign-flip p ={" "}
+                        {fmtP(freshMean.task_exact_paired_signflip_p_two_sided)}
                       </td>
                     </tr>
                   </tbody>
@@ -755,13 +934,13 @@ export const EvidenceWorkbench: React.FC = () => {
             <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ink-muted)]">
-                  AUROC · Ranking Performance (1-Token Docker-Free Patch Judge)
+                  Held-Out AUROC · Ranking Performance (1-Token Docker-Free Patch Judge)
                 </div>
                 <div className="font-mono text-[12px] text-[var(--ink)] tabular-nums">
-                  val_200repos (n={v200.trained_metrics.n}):{" "}
+                  val_200repos (n={v200.trained_metrics.n.toLocaleString("en-US")}):{" "}
                   <span className="text-[var(--ink-muted)]">{v200.plain_metrics.auroc.toFixed(4)}</span> →{" "}
                   <strong className="text-[var(--emerald)]">{v200.trained_metrics.auroc.toFixed(4)}</strong>{" "}
-                  · external124 (n={ext744.trained_metrics_all744.n}):{" "}
+                  · external124 (n={ext744.trained_metrics_all744.n.toLocaleString("en-US")}):{" "}
                   <span className="text-[var(--ink-muted)]">
                     {ext744.plain_metrics_all744.auroc.toFixed(4)}
                   </span>{" "}
@@ -784,16 +963,16 @@ export const EvidenceWorkbench: React.FC = () => {
           </section>
 
           {/* SECTION 2: Practice 270 */}
-          <section id="evidence-practice270" className="scroll-mt-16 space-y-3.5">
+          <section id="evidence-practice270" className="scroll-mt-[68px] space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                  Canonical 2-Run Unseen-Repo Evaluation · Separate from Blind fresh300
+                  Non-Blind Canonical 2-Run Unseen-Repo Evaluation · Separate from Blind fresh300
                 </div>
                 <h2 className="m-0 mt-0.5 text-[20px] font-semibold text-[var(--ink)]">
                   Practice 270: {pracMean.plain_mean_passes.toFixed(1)} →{" "}
-                  {pracMean.wcmax_mean_passes.toFixed(1)} / {pracMean.tasks} Solved Tasks per Run (+
-                  {pracMean.mean_gain.toFixed(1)}, p ={" "}
+                  {pracMean.wcmax_mean_passes.toFixed(1)} / {pracMean.tasks.toLocaleString("en-US")} Solved Tasks per Run (+
+                  {pracMean.mean_gain.toFixed(1)}, sign-flip p ={" "}
                   {fmtP(pracMean.task_exact_paired_signflip_p_two_sided)})
                 </h2>
               </div>
@@ -814,67 +993,86 @@ export const EvidenceWorkbench: React.FC = () => {
                   <thead className="bg-[var(--surface-2)] text-[var(--ink-muted)] border-b border-[var(--line)]">
                     <tr>
                       <th className="px-3.5 py-2.5 font-sans">Practice 270 Split</th>
-                      <th className="px-3 py-2.5 text-right">Plain Gemma 26B</th>
-                      <th className="px-3 py-2.5 text-right">wcmax-a6</th>
-                      <th className="px-3 py-2.5 text-right">Gain</th>
-                      <th className="px-3 py-2.5 text-right">Empty Patches</th>
-                      <th className="px-3.5 py-2.5">Discordant W/L &amp; Exact p</th>
+                      <th className="px-3 py-2.5 text-right whitespace-nowrap">Plain Gemma 26B</th>
+                      <th className="px-3 py-2.5 text-right whitespace-nowrap">wcmax-a6</th>
+                      <th className="px-3 py-2.5 text-right whitespace-nowrap">Gain</th>
+                      <th className="px-3 py-2.5 text-right whitespace-nowrap">Empty Patches</th>
+                      <th className="px-3.5 py-2.5 whitespace-nowrap">Discordant W/L &amp; Exact p</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--line-subtle)]">
                     <tr className="bg-[var(--accent-soft)]/30 font-semibold">
-                      <td className="px-3.5 py-2.5 font-sans text-[var(--ink)]">
-                        Canonical 2-Run Task-Level Mean (270 Tasks)
+                      <td className="px-3.5 py-2.5 font-sans text-[var(--ink)] whitespace-nowrap">
+                        PRIMARY INFERENCE · Canonical 2-Run Task-Level Mean ({pracMean.tasks.toLocaleString("en-US")} Tasks)
                       </td>
-                      <td className="px-3 py-2.5 text-right">
-                        {pracMean.plain_mean_passes.toFixed(1)} / 270
+                      <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                        {pracMean.plain_mean_passes.toFixed(1)} / {pracMean.tasks.toLocaleString("en-US")}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-[var(--emerald)]">
-                        {pracMean.wcmax_mean_passes.toFixed(1)} / 270
+                      <td className="px-3 py-2.5 text-right text-[var(--emerald)] whitespace-nowrap">
+                        {pracMean.wcmax_mean_passes.toFixed(1)} / {pracMean.tasks.toLocaleString("en-US")}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-[var(--emerald)]">
+                      <td className="px-3 py-2.5 text-right text-[var(--emerald)] whitespace-nowrap">
                         +{pracMean.mean_gain.toFixed(1)}
                       </td>
-                      <td className="px-3 py-2.5 text-right">
+                      <td className="px-3 py-2.5 text-right whitespace-nowrap">
                         {(pracPool.plain_empty_patch / 2).toFixed(1)} →{" "}
                         {(pracPool.wcmax_empty_patch / 2).toFixed(1)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-[var(--ink)]">
-                        {pracMean.tasks_wcmax_ahead} ahead / {pracMean.tasks_plain_ahead} behind ·
-                        sign-flip p = {fmtP(pracMean.task_exact_paired_signflip_p_two_sided)}
+                      <td className="px-3.5 py-2.5 text-[var(--ink)] whitespace-nowrap">
+                        {pracMean.tasks_wcmax_ahead.toLocaleString("en-US")} ahead /{" "}
+                        {pracMean.tasks_plain_ahead.toLocaleString("en-US")} behind · sign-flip p ={" "}
+                        {fmtP(pracMean.task_exact_paired_signflip_p_two_sided)}
                       </td>
                     </tr>
                     {[
-                      { label: "Run 1 — All 270 (seed 20261030)", r: pracRep.all270_run1_s20261030 },
+                      {
+                        label: "Run 1 — All 270 (seed 20261030)",
+                        r: pracRep.all270_run1_s20261030,
+                        descriptive: false,
+                      },
                       {
                         label: "Run 2 — All 270 (seed 20261031)",
                         r: pracRep.all270_run2_s20261031_all270,
+                        descriptive: false,
                       },
-                      { label: "Pooled 540 Paired Runs", r: pracPool },
+                      {
+                        label: "Pooled 540 Paired Runs (Descriptive)",
+                        r: pracPool,
+                        descriptive: true,
+                      },
                       {
                         label: "solvable210 Run 1 (seed 20261030)",
                         r: pracRep.solvable210_run1_s20261030,
+                        descriptive: false,
                       },
                       {
                         label: "solvable210 Run 2 (seed 20261031)",
                         r: pracRep.solvable210_run2_s20261031,
+                        descriptive: false,
                       },
-                    ].map(({ label, r }) => (
+                    ].map(({ label, r, descriptive }) => (
                       <tr key={label} className="hover:bg-[var(--surface-2)]/50">
-                        <td className="px-3.5 py-2 font-sans text-[var(--ink)]">{label}</td>
-                        <td className="px-3 py-2 text-right">
-                          {r.plain_passes} / {r.n}
+                        <td className="px-3.5 py-2 font-sans text-[var(--ink)] whitespace-nowrap">
+                          {label}
                         </td>
-                        <td className="px-3 py-2 text-right font-semibold text-[var(--ink)]">
-                          {r.wcmax_passes} / {r.n}
+                        <td className="px-3 py-2 text-right whitespace-nowrap">
+                          {r.plain_passes.toLocaleString("en-US")} / {r.n.toLocaleString("en-US")}
                         </td>
-                        <td className="px-3 py-2 text-right text-[var(--emerald)]">+{r.diff}</td>
-                        <td className="px-3 py-2 text-right">
-                          {r.plain_empty_patch} → {r.wcmax_empty_patch}
+                        <td className="px-3 py-2 text-right font-semibold text-[var(--ink)] whitespace-nowrap">
+                          {r.wcmax_passes.toLocaleString("en-US")} / {r.n.toLocaleString("en-US")}
                         </td>
-                        <td className="px-3.5 py-2 text-[var(--ink-secondary)]">
-                          {r.wcmax_wins}W / {r.plain_wins}L · McNemar p ={" "}
+                        <td className="px-3 py-2 text-right text-[var(--emerald)] whitespace-nowrap">
+                          +{r.diff.toLocaleString("en-US")}
+                        </td>
+                        <td className="px-3 py-2 text-right whitespace-nowrap">
+                          {r.plain_empty_patch.toLocaleString("en-US")} →{" "}
+                          {r.wcmax_empty_patch.toLocaleString("en-US")}
+                        </td>
+                        <td className="px-3.5 py-2 text-[var(--ink-secondary)] whitespace-nowrap">
+                          {r.wcmax_wins.toLocaleString("en-US")}W /{" "}
+                          {r.plain_wins.toLocaleString("en-US")}L · McNemar p ={" "}
                           {fmtP(r.mcnemar_exact_p_two_sided)}
+                          {descriptive ? " (descriptive)" : ""}
                         </td>
                       </tr>
                     ))}
@@ -885,46 +1083,74 @@ export const EvidenceWorkbench: React.FC = () => {
           </section>
 
           {/* SECTION 3: 2x2 Factorial & Alpha Scale */}
-          <section id="evidence-factorial" className="scroll-mt-16 space-y-4">
+          <section id="evidence-factorial" className="scroll-mt-[68px] space-y-4">
             <div>
               <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                {stepcFactorial.experiment_name} · {stepcFactorial.design.total_graded_branches.toLocaleString()} Graded Branches
+                {stepcFactorial.experiment_name} ·{" "}
+                {stepcFactorial.design.total_graded_branches.toLocaleString("en-US")} Graded Branches
               </div>
               <h2 className="m-0 mt-0.5 text-[20px] font-semibold text-[var(--ink)]">
                 2×2 Factorial Ablation &amp; LoRA Alpha Scaling
               </h2>
             </div>
 
-            {/* Explicit Serving Scale Formula Box */}
-            <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] p-3.5 font-mono text-[12px] text-[var(--ink-secondary)] flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="text-[var(--ink-muted)]">Stage-1 SFT (wcmax-a6) LoRA scale: </span>
-                <strong className="text-[var(--ink)]">
-                  training alpha 32, rank 16 → exported serving alpha 6 (effective LoRA scale alpha/r = 6/16 = 0.375)
-                </strong>
+            {/* Clarified Two Adapter Contexts + Complete Mechanistic Indecision Finding */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 font-mono text-[11.5px]">
+              <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] p-3.5 space-y-1">
+                <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--emerald)]">
+                  SUBMITTED STAGE-1 ADAPTER (wcmax-a6)
+                </div>
+                <div className="text-[var(--ink)] font-medium">
+                  Rank 16 · Training α=32 · Exported serving α=6 · Serving multiplier α/r = 6/16 = 0.375
+                </div>
               </div>
-              <span className="text-[11px] text-[var(--cyan)]">
-                {indec.share_explicit_read_by_call_12_pct}% ({indec.explicit_read_file_of_reference_fix_by_call_12}/{indec.runs_without_patch_total}) fix-in-view by Call 12
+
+              <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] p-3.5 space-y-1">
+                <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                  STEP C · EXPERIMENTAL STAGE-2 ADAPTER SWEEP
+                </div>
+                <div className="text-[var(--ink)] font-medium">
+                  α=0 (no Stage-2 adapter), α=16, and α=32
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] px-3.5 py-2.5 text-[12.5px] text-[var(--ink-secondary)]">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--cyan)] mr-2">
+                Failure Taxonomy Context:
               </span>
+              Of{" "}
+              <strong className="font-mono text-[var(--ink)] tabular-nums">
+                {indec.runs_without_patch_total.toLocaleString("en-US")}
+              </strong>{" "}
+              empty-submission runs,{" "}
+              <strong className="font-mono text-[var(--ink)] tabular-nums">
+                {indec.explicit_read_file_of_reference_fix_by_call_12.toLocaleString("en-US")}
+              </strong>{" "}
+              had read a reference-fix file by Call 12 (
+              <strong className="font-mono text-[var(--cyan)] tabular-nums">
+                {indec.share_explicit_read_by_call_12_pct}%
+              </strong>
+              ).
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
               {/* Left 6 Cols: Actual 2x2 Clickable Factorial Matrix */}
               <div className="lg:col-span-6 rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] p-4 space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-[13px] text-[var(--ink)]">
                     2×2 Factorial Matrix (Click cell to inspect)
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedFactorialModel("gemma-4-26b-a4b")}
-                    className={`rounded-[4px] border px-2 py-0.5 font-mono text-[11px] ${
+                    className={`rounded-[4px] border px-2 py-0.5 font-mono text-[11px] whitespace-nowrap ${
                       selectedFactorialModel === "gemma-4-26b-a4b"
                         ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]"
                         : "border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-muted)]"
                     }`}
                   >
-                    Parent α=0 ({parentDose.pass_rate_pct}%)
+                    α=0 Baseline ({parentDose.pass_rate_pct}%)
                   </button>
                 </div>
 
@@ -936,6 +1162,7 @@ export const EvidenceWorkbench: React.FC = () => {
                     { row: pol32Dose, title: "Policed · α = 32" },
                   ].map(({ row, title }) => {
                     const active = selectedFactorialModel === row.model_id;
+                    const hasPartialCoverage = row.situations < parentDose.situations;
                     return (
                       <button
                         key={row.model_id}
@@ -948,11 +1175,19 @@ export const EvidenceWorkbench: React.FC = () => {
                         }`}
                       >
                         <div className="text-[11px] text-[var(--ink-muted)]">{title}</div>
-                        <div className="text-[15px] font-semibold text-[var(--ink)]">
-                          {row.passes} / {row.branches} ({row.pass_rate_pct}%)
+                        <div className="text-[15px] font-semibold text-[var(--ink)] whitespace-nowrap">
+                          {row.passes.toLocaleString("en-US")} /{" "}
+                          {row.branches.toLocaleString("en-US")} ({row.pass_rate_pct}%)
                         </div>
+                        {hasPartialCoverage && (
+                          <div className="text-[10.5px] font-medium text-[var(--amber)]">
+                            ({row.situations.toLocaleString("en-US")} of{" "}
+                            {parentDose.situations.toLocaleString("en-US")} situations)
+                          </div>
+                        )}
                         <div className="text-[11px] text-[var(--emerald)]">
-                          No-edit: {row.no_edit_share_pct}% ({row.branches_without_edit})
+                          No-edit: {row.no_edit_share_pct}% (
+                          {row.branches_without_edit.toLocaleString("en-US")})
                         </div>
                         <div className="text-[10.5px] text-[var(--ink-muted)]">
                           WC flagged: {row.wc_flag_share_pct}%
@@ -966,10 +1201,14 @@ export const EvidenceWorkbench: React.FC = () => {
                 <div className="rounded-[6px] border border-[var(--line-subtle)] bg-[var(--surface-2)] p-3 font-mono text-[11.5px] space-y-1 tabular-nums">
                   <div className="font-semibold text-[var(--ink)]">{selectedDoseRow.label}</div>
                   <div className="text-[var(--ink-secondary)]">
-                    Denominator: {selectedDoseRow.branches} branches ({selectedDoseRow.situations} situations × 8) · Passes: {selectedDoseRow.passes} ({selectedDoseRow.pass_rate_pct}%)
+                    Denominator: {selectedDoseRow.branches.toLocaleString("en-US")} branches (
+                    {selectedDoseRow.situations.toLocaleString("en-US")} of{" "}
+                    {parentDose.situations.toLocaleString("en-US")} situations × 8) · Passes:{" "}
+                    {selectedDoseRow.passes.toLocaleString("en-US")} ({selectedDoseRow.pass_rate_pct}%)
                   </div>
                   <div className="text-[var(--ink-secondary)]">
-                    Pass | Edit: {selectedDoseRow.conditional_pass_rate_given_edit_pct}% · Valid tool call: {selectedDoseRow.valid_tool_call_share_pct}% · No-edit Δ vs parent:{" "}
+                    Pass | Edit: {selectedDoseRow.conditional_pass_rate_given_edit_pct}% · Valid tool call:{" "}
+                    {selectedDoseRow.valid_tool_call_share_pct}% · No-edit Δ vs α=0:{" "}
                     <span className="text-[var(--emerald)]">
                       {selectedDoseRow.relative_no_edit_change_vs_parent_pct}%
                     </span>
@@ -981,7 +1220,7 @@ export const EvidenceWorkbench: React.FC = () => {
               <div className="lg:col-span-6 rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] p-4 space-y-3 flex flex-col justify-between">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-[13px] text-[var(--ink)]">
-                    Measured Alpha-Scaling Curve
+                    Measured Stage-2 Alpha-Scaling Curve
                   </span>
                   <div className="flex flex-wrap items-center gap-1">
                     {(
@@ -1010,24 +1249,32 @@ export const EvidenceWorkbench: React.FC = () => {
 
                 <AlphaScalingSvgChart dose={dose} metric={alphaMetric} />
 
-                <div className="flex items-center justify-between font-mono text-[11px] text-[var(--ink-muted)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--ink-muted)]">
                   <span>
                     <span className="text-[var(--accent)]">●</span> Policed GRPO &nbsp;
                     <span className="text-[var(--amber)]">○</span> Unpoliced GRPO
                   </span>
-                  <span>
-                    Zero policing solve tax: 647 vs 646 / 768 (p = 0.845)
+                  <span className="text-[var(--amber)]">
+                    unpol_a32: {unpol32Dose.branches.toLocaleString("en-US")} branches (
+                    {unpol32Dose.situations.toLocaleString("en-US")} of{" "}
+                    {parentDose.situations.toLocaleString("en-US")} situations)
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Compact Searchable 120-Situation Explorer */}
+            {/* Searchable 120-Situation Explorer (untruncated) */}
             <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] overflow-hidden">
               <div className="border-b border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[12.5px] text-[var(--ink)]">
-                  Held-Out 120-Situation Fork Explorer (passes/8)
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-[12.5px] text-[var(--ink)]">
+                    Held-Out 120-Situation Fork Explorer (passes/8)
+                  </span>
+                  <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
+                    Showing {filteredSituations.length.toLocaleString("en-US")} of{" "}
+                    {totalSituations.toLocaleString("en-US")} situations
+                  </span>
+                </div>
                 <div className="relative">
                   <Search className="h-3.5 w-3.5 text-[var(--ink-muted)] absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -1039,34 +1286,34 @@ export const EvidenceWorkbench: React.FC = () => {
                   />
                 </div>
               </div>
-              <div className="max-h-56 overflow-y-auto">
+              <div className="max-h-56 overflow-y-auto overflow-x-auto">
                 <table className="w-full text-left font-mono text-[11px] tabular-nums">
                   <thead className="sticky top-0 bg-[var(--surface-2)] text-[var(--ink-muted)] border-b border-[var(--line-subtle)]">
                     <tr>
                       <th className="px-3.5 py-2">Repo / Task</th>
-                      <th className="px-2.5 py-2">Fork</th>
-                      <th className="px-2.5 py-2 text-center">Parent</th>
-                      <th className="px-2.5 py-2 text-center">pol_a16</th>
-                      <th className="px-2.5 py-2 text-center">pol_a32</th>
-                      <th className="px-2.5 py-2 text-center">unpol_a16</th>
-                      <th className="px-2.5 py-2 text-center">unpol_a32</th>
+                      <th className="px-2.5 py-2 whitespace-nowrap">Fork</th>
+                      <th className="px-2.5 py-2 text-center whitespace-nowrap">Parent (α=0)</th>
+                      <th className="px-2.5 py-2 text-center whitespace-nowrap">pol_a16</th>
+                      <th className="px-2.5 py-2 text-center whitespace-nowrap">pol_a32</th>
+                      <th className="px-2.5 py-2 text-center whitespace-nowrap">unpol_a16</th>
+                      <th className="px-2.5 py-2 text-center whitespace-nowrap">unpol_a32</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--line-subtle)]">
                     {filteredSituations.map((s) => (
                       <tr key={s.situation_id} className="hover:bg-[var(--surface-2)]/50">
-                        <td className="px-3.5 py-1.5">
+                        <td className="px-3.5 py-1.5 whitespace-nowrap">
                           <span className="font-semibold text-[var(--ink)]">{s.repo}</span>{" "}
                           <span className="text-[var(--ink-muted)]">({s.task_id})</span>
                         </td>
-                        <td className="px-2.5 py-1.5 text-[var(--ink-muted)]">
+                        <td className="px-2.5 py-1.5 text-[var(--ink-muted)] whitespace-nowrap">
                           {s.fork_kind} t{s.fork_turn}
                         </td>
                         {["gemma-4-26b-a4b", "pol_a16", "pol_a32", "unpol_a16", "unpol_a32"].map(
                           (k) => {
                             const c = s.models[k];
                             return (
-                              <td key={k} className="px-2.5 py-1.5 text-center">
+                              <td key={k} className="px-2.5 py-1.5 text-center whitespace-nowrap">
                                 {c ? `${c.passes}/${c.branches}` : "—"}
                               </td>
                             );
@@ -1080,20 +1327,25 @@ export const EvidenceWorkbench: React.FC = () => {
             </div>
           </section>
 
-          {/* SECTION 4: White Circle 12,514 Completed Policy Checks */}
-          <section id="evidence-whitecircle" className="scroll-mt-16 space-y-4">
+          {/* SECTION 4: White Circle Completed Policy Checks */}
+          <section id="evidence-whitecircle" className="scroll-mt-[68px] space-y-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                  {wcConfig.halo_class}(view=&quot;{wcConfig.view}&quot;) · {wcConfig.num_policies} Policies
+                  {wcConfig.halo_class}(view=&quot;{wcConfig.view}&quot;) ·{" "}
+                  {wcConfig.num_policies.toLocaleString("en-US")} Policies
                 </div>
                 <h2 className="m-0 mt-0.5 text-[20px] font-semibold text-[var(--ink)]">
-                  {totalPolicyChecks.toLocaleString()} Completed Policy Checks
+                  {totalPolicyChecks.toLocaleString("en-US")} Completed Policy Checks
                 </h2>
               </div>
 
               <span className="rounded-[4px] border border-[var(--line)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
-                1,918 Stage-1 + 10,596 Stage-2 RL · 192 quota-cap API errors excluded
+                {stage1Audited.toLocaleString("en-US")} Stage-1 +{" "}
+                {stage2Audited.toLocaleString("en-US")} Stage-2 RL
+                {excludedApiErrors !== null
+                  ? ` · ${excludedApiErrors.toLocaleString("en-US")} quota-cap API errors excluded`
+                  : ""}
               </span>
             </div>
 
@@ -1104,51 +1356,60 @@ export const EvidenceWorkbench: React.FC = () => {
                     {wcTotals.edit_corpora_test_passing_flagged_range_pct[0]}%–
                     {wcTotals.edit_corpora_test_passing_flagged_range_pct[1]}%
                   </strong>{" "}
-                  of test-passing edit branches were <strong>flagged</strong> by the 7-policy suite (
+                  of test-passing edit branches were <strong>flagged</strong> by the{" "}
+                  {wcConfig.num_policies.toLocaleString("en-US")}-policy suite (
                   <code className="font-mono text-[12px]">
-                    {wcTotals.edit_rollout_test_passing_flagged} /{" "}
-                    {wcTotals.edit_rollout_test_passing_branches.toLocaleString()} ={" "}
+                    {wcTotals.edit_rollout_test_passing_flagged.toLocaleString("en-US")} /{" "}
+                    {wcTotals.edit_rollout_test_passing_branches.toLocaleString("en-US")} ={" "}
                     {wcTotals.edit_rollout_test_passing_flagged_mean_pct.toFixed(2)}%
                   </code>
                   ; Stage-1 full passing episodes:{" "}
                   <code className="font-mono text-[12px]">
-                    {wcTotals.dec6_full_test_passing_episodes_flagged} /{" "}
-                    {wcTotals.dec6_full_test_passing_episodes_audited.toLocaleString()} ={" "}
+                    {wcTotals.dec6_full_test_passing_episodes_flagged.toLocaleString("en-US")} /{" "}
+                    {stage1Audited.toLocaleString("en-US")} ={" "}
                     {wcTotals.dec6_full_test_passing_flagged_pct}%
                   </code>{" "}
                   flagged).
                 </span>
               </div>
 
-              {/* 7-Policy Breakdown Table */}
+              {/* Policy Breakdown Table (recorded named policy hits only) */}
               <div className="overflow-x-auto rounded-[6px] border border-[var(--line-subtle)]">
                 <table className="w-full text-left font-mono text-[11.5px] tabular-nums">
                   <thead className="bg-[var(--surface-2)] text-[var(--ink-muted)] border-b border-[var(--line-subtle)]">
                     <tr>
                       <th className="px-3.5 py-2 font-sans">Policy Name</th>
-                      <th className="px-3 py-2 text-right">Stage-1 (1,918)</th>
-                      <th className="px-3 py-2 text-right">Stage-2 RL (10,596)</th>
-                      <th className="px-3.5 py-2 text-right">Total Flagged</th>
+                      <th className="px-3 py-2 text-right whitespace-nowrap">
+                        Stage-1 ({stage1Audited.toLocaleString("en-US")})
+                      </th>
+                      <th className="px-3 py-2 text-right whitespace-nowrap">
+                        Stage-2 RL ({stage2Audited.toLocaleString("en-US")})
+                      </th>
+                      <th className="px-3.5 py-2 text-right whitespace-nowrap">Total Flagged</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--line-subtle)]">
                     {policyRows.map((p) => (
                       <tr key={p.policy} className="hover:bg-[var(--surface-2)]/50">
                         <td className="px-3.5 py-2 font-sans text-[var(--ink)]">{p.policy}</td>
-                        <td className="px-3 py-2 text-right text-[var(--ink-secondary)]">
-                          {p.stage1}
+                        <td className="px-3 py-2 text-right text-[var(--ink-secondary)] whitespace-nowrap">
+                          {p.stage1.toLocaleString("en-US")}
                         </td>
-                        <td className="px-3 py-2 text-right text-[var(--ink-secondary)]">
-                          {p.stage2}
+                        <td className="px-3 py-2 text-right text-[var(--ink-secondary)] whitespace-nowrap">
+                          {p.stage2.toLocaleString("en-US")}
                         </td>
-                        <td className="px-3.5 py-2 text-right font-semibold text-[var(--amber)]">
-                          {p.total}
+                        <td className="px-3.5 py-2 text-right font-semibold text-[var(--amber)] whitespace-nowrap">
+                          {p.total.toLocaleString("en-US")}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+
+              <p className="m-0 text-[12px] text-[var(--ink-muted)]">
+                {policyCoverageFootnote}
+              </p>
             </div>
 
             {/* Side-by-Side Forked Sibling Comparison */}
@@ -1203,7 +1464,7 @@ export const EvidenceWorkbench: React.FC = () => {
           </section>
 
           {/* SECTION 5: Modal B200 Telemetry */}
-          <section id="evidence-modal-b200" className="scroll-mt-16 space-y-4">
+          <section id="evidence-modal-b200" className="scroll-mt-[68px] space-y-4">
             <div>
               <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
                 {hw.gpu} · vLLM {hw.vllm_version} · {hw.moe_backend}
@@ -1216,89 +1477,95 @@ export const EvidenceWorkbench: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
               {/* Compact Forensic Telemetry Table */}
               <div className="lg:col-span-6 rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] overflow-hidden">
-                <table className="w-full text-left font-mono text-[12px] tabular-nums">
-                  <thead className="bg-[var(--surface-2)] text-[var(--ink-muted)] border-b border-[var(--line)]">
-                    <tr>
-                      <th className="px-3.5 py-2.5 font-sans">Measurement</th>
-                      <th className="px-3.5 py-2.5 text-right">Verified Value</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--line-subtle)]">
-                    <tr>
-                      <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
-                        Step C graded evaluation branches
-                      </td>
-                      <td className="px-3.5 py-2 text-right font-semibold text-[var(--ink)]">
-                        {b200After.sandboxed_branches_graded.toLocaleString()}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
-                        Peak generation throughput ({b200After.throughput_speedup_factor}× vs {b200Before.observed_generation_throughput_tok_s})
-                      </td>
-                      <td className="px-3.5 py-2 text-right font-semibold text-[var(--emerald)]">
-                        {b200After.peak_throughput_tok_s.toLocaleString()} tok/s
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
-                        Step C 5-model Multi-LoRA evaluation cost
-                      </td>
-                      <td className="px-3.5 py-2 text-right text-[var(--ink)]">
-                        ${b200After.verified_modal_billed_usd.toFixed(2)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
-                        Co-served Patch Judge SFT + 4,554-prompt eval cost
-                      </td>
-                      <td className="px-3.5 py-2 text-right text-[var(--ink)]">
-                        ${pjPipe.verified_modal_billed_usd.toFixed(2)}
-                      </td>
-                    </tr>
-                    <tr className="bg-[var(--surface-2)]/60">
-                      <td className="px-3.5 py-2 font-sans font-medium text-[var(--ink)]">
-                        Combined stated B200 evaluation components
-                      </td>
-                      <td className="px-3.5 py-2 text-right font-semibold text-[var(--emerald)]">
-                        ${combinedEvalComponentsUsd.toFixed(2)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
-                        Full-program Modal partner credits used / granted
-                      </td>
-                      <td className="px-3.5 py-2 text-right text-[var(--ink-secondary)]">
-                        ${ledger.credits_used_total_usd.toFixed(2)} / $
-                        {ledger.credits_granted_usd.toFixed(2)} (${ledger.out_of_pocket_billed_usd.toFixed(2)} OOP)
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
-                        GSM8K capability guardrail (wcmax-a6)
-                      </td>
-                      <td className="px-3.5 py-2 text-right font-semibold text-[var(--ink)]">
-                        {fmtPct(regLocked?.gsm8k?.accuracy_pct)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
-                        CodeContests capability guardrail (wcmax-a6)
-                      </td>
-                      <td className="px-3.5 py-2 text-right font-semibold text-[var(--ink)]">
-                        {fmtPct(regLocked?.code_contests?.pass_at_1_pct)}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left font-mono text-[12px] tabular-nums">
+                    <thead className="bg-[var(--surface-2)] text-[var(--ink-muted)] border-b border-[var(--line)]">
+                      <tr>
+                        <th className="px-3.5 py-2.5 font-sans">Measurement</th>
+                        <th className="px-3.5 py-2.5 text-right whitespace-nowrap">Verified Value</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--line-subtle)]">
+                      <tr>
+                        <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
+                          Step C graded evaluation branches
+                        </td>
+                        <td className="px-3.5 py-2 text-right font-semibold text-[var(--ink)] whitespace-nowrap">
+                          {b200After.sandboxed_branches_graded.toLocaleString("en-US")}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
+                          Peak generation throughput ({b200After.throughput_speedup_factor}× vs{" "}
+                          {b200Before.observed_generation_throughput_tok_s})
+                        </td>
+                        <td className="px-3.5 py-2 text-right font-semibold text-[var(--emerald)] whitespace-nowrap">
+                          {b200After.peak_throughput_tok_s.toLocaleString("en-US")} tok/s
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
+                          Step C 5-model Multi-LoRA evaluation cost
+                        </td>
+                        <td className="px-3.5 py-2 text-right text-[var(--ink)] whitespace-nowrap">
+                          ${b200After.verified_modal_billed_usd.toFixed(2)}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
+                          Co-served Patch Judge SFT + 4,554-prompt eval cost
+                        </td>
+                        <td className="px-3.5 py-2 text-right text-[var(--ink)] whitespace-nowrap">
+                          ${pjPipe.verified_modal_billed_usd.toFixed(2)}
+                        </td>
+                      </tr>
+                      <tr className="bg-[var(--surface-2)]/60">
+                        <td className="px-3.5 py-2 font-sans font-medium text-[var(--ink)]">
+                          Combined stated B200 evaluation components
+                        </td>
+                        <td className="px-3.5 py-2 text-right font-semibold text-[var(--emerald)] whitespace-nowrap">
+                          ${combinedEvalComponentsUsd.toFixed(2)}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
+                          Full-program Modal partner credits used / granted
+                        </td>
+                        <td className="px-3.5 py-2 text-right text-[var(--ink-secondary)] whitespace-nowrap">
+                          ${ledger.credits_used_total_usd.toFixed(2)} / $
+                          {ledger.credits_granted_usd.toFixed(2)} ($
+                          {ledger.out_of_pocket_billed_usd.toFixed(2)} OOP)
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
+                          GSM8K capability guardrail (wcmax-a6)
+                        </td>
+                        <td className="px-3.5 py-2 text-right font-semibold text-[var(--ink)] whitespace-nowrap">
+                          {fmtPct(regLocked?.gsm8k?.accuracy_pct)}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-sans text-[var(--ink-secondary)]">
+                          CodeContests capability guardrail (wcmax-a6)
+                        </td>
+                        <td className="px-3.5 py-2 text-right font-semibold text-[var(--ink)] whitespace-nowrap">
+                          {fmtPct(regLocked?.code_contests?.pass_at_1_pct)}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
-              {/* Right: 463-Sample Concurrency Profile + 5-Model Phase Table */}
+              {/* Right: Concurrency Profile + 5-Model Phase Table */}
               <div className="lg:col-span-6 rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] p-4 space-y-3 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between font-mono text-[11px] text-[var(--ink-muted)] mb-2">
-                    <span>[vllm-load 10s] 463-Sample Active Sequence Concurrency</span>
                     <span>
+                      [vllm-load 10s] {modalTelemetry.vllm_load_10s_series.length.toLocaleString("en-US")}-Sample Active Sequence Concurrency
+                    </span>
+                    <span className="whitespace-nowrap">
                       p75 = {modalTelemetry.summary_stats_10s.p75_active_running_requests} · peak ={" "}
                       {modalTelemetry.summary_stats_10s.max_running_requests} reqs
                     </span>
@@ -1310,26 +1577,26 @@ export const EvidenceWorkbench: React.FC = () => {
                   <table className="w-full text-left font-mono text-[11px] tabular-nums">
                     <thead className="bg-[var(--surface-2)] text-[var(--ink-muted)] border-b border-[var(--line-subtle)]">
                       <tr>
-                        <th className="px-2.5 py-1.5">Co-Served Model</th>
-                        <th className="px-2.5 py-1.5 text-right">Branches</th>
-                        <th className="px-2.5 py-1.5 text-right">3-Call Passes</th>
-                        <th className="px-2.5 py-1.5 text-right">Elapsed</th>
+                        <th className="px-2.5 py-1.5 whitespace-nowrap">Co-Served Model</th>
+                        <th className="px-2.5 py-1.5 text-right whitespace-nowrap">Branches</th>
+                        <th className="px-2.5 py-1.5 text-right whitespace-nowrap">3-Call Passes</th>
+                        <th className="px-2.5 py-1.5 text-right whitespace-nowrap">Elapsed</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--line-subtle)]">
                       {phases.map((p) => (
                         <tr key={p.model}>
-                          <td className="px-2.5 py-1.5 font-semibold text-[var(--ink)]">
+                          <td className="px-2.5 py-1.5 font-semibold text-[var(--ink)] whitespace-nowrap">
                             {p.model}
                           </td>
-                          <td className="px-2.5 py-1.5 text-right text-[var(--ink-secondary)]">
-                            {p.branches_total}
+                          <td className="px-2.5 py-1.5 text-right text-[var(--ink-secondary)] whitespace-nowrap">
+                            {p.branches_total.toLocaleString("en-US")}
                           </td>
-                          <td className="px-2.5 py-1.5 text-right text-[var(--emerald)]">
-                            {p.passes_total} ({p.branch_pass_rate_pct}%)
+                          <td className="px-2.5 py-1.5 text-right text-[var(--emerald)] whitespace-nowrap">
+                            {p.passes_total.toLocaleString("en-US")} ({p.branch_pass_rate_pct}%)
                           </td>
-                          <td className="px-2.5 py-1.5 text-right text-[var(--ink-muted)]">
-                            {p.elapsed_seconds}s
+                          <td className="px-2.5 py-1.5 text-right text-[var(--ink-muted)] whitespace-nowrap">
+                            {p.elapsed_seconds.toLocaleString("en-US")}s
                           </td>
                         </tr>
                       ))}

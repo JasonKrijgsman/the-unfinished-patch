@@ -32,16 +32,78 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useStudio } from "./StudioContext";
 
 type MatrixCellKey = "bothFailed" | "recovered" | "regressed" | "bothPassed";
+type InputProvenance = "synthetic_demo" | "edited_demo" | "user_supplied";
 
 const CLUSTER_PSEUDOREPLICATION_DEMO_CSV = `task_id,group_id,seed,base,trained
-click_2935,pallets/click,1,0,1
-click_2935,pallets/click,2,0,1
-click_2981,pallets/click,1,0,1
-faker_2203,joke2k/faker,1,1,1
-faker_2203,joke2k/faker,2,1,1
-custodian_379,materialsproject/custodian,1,1,0
-custodian_379,materialsproject/custodian,2,1,0
-rich_3110,Textualize/rich,1,0,0`;
+T101,repo_a,1,0,1
+T101,repo_a,2,0,1
+T102,repo_a,1,0,1
+T103,repo_b,1,1,1
+T103,repo_b,2,1,1
+T104,repo_c,1,1,0
+T104,repo_c,2,1,0
+T105,repo_d,1,0,0`;
+
+function logGamma(z: number): number {
+  const p = [
+    0.99999999999980993,
+    676.5203681218851,
+    -1259.1392167224028,
+    771.32342877765313,
+    -176.61502916214059,
+    12.507343278686905,
+    -0.13857109526572012,
+    9.9843695780195716e-6,
+    1.5056327351493116e-7,
+  ];
+  if (z < 0.5) {
+    return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+  }
+  const xBase = z - 1;
+  let acc = p[0]!;
+  for (let i = 1; i < p.length; i++) {
+    acc += p[i]! / (xBase + i);
+  }
+  const t = xBase + 7.5;
+  return 0.5 * Math.log(2 * Math.PI) + (xBase + 0.5) * Math.log(t) - t + Math.log(acc);
+}
+
+function logChoose(n: number, k: number): number {
+  if (k < 0 || k > n) return -Infinity;
+  if (k === 0 || k === n) return 0;
+  return logGamma(n + 1) - logGamma(k + 1) - logGamma(n - k + 1);
+}
+
+/**
+ * Numerically stable log-space exact two-sided binomial McNemar p-value
+ * for discordant pair counts b (0 -> 1) and c (1 -> 0).
+ * Verified: (0, 0) -> 1, (2, 1) -> 1, (5, 0) -> 0.0625.
+ */
+export function exactMcNemarTwoSided(b: number, c: number): number {
+  const bInt = Math.max(0, Math.floor(b));
+  const cInt = Math.max(0, Math.floor(c));
+  const n = bInt + cInt;
+  if (n === 0 || Math.abs(bInt - cInt) <= 1) return 1;
+
+  const k = Math.min(bInt, cInt);
+  if (k === 0 && n <= 1020) {
+    return Math.min(1, Math.pow(2, 1 - n));
+  }
+
+  const maxLog = logChoose(n, k) - n * Math.LN2;
+  let sumExp = 1;
+  let logTerm = maxLog;
+  for (let i = k - 1; i >= 0; i--) {
+    logTerm += Math.log(i + 1) - Math.log(n - i);
+    const diff = logTerm - maxLog;
+    if (diff < -60) break;
+    sumExp += Math.exp(diff);
+  }
+
+  const logTwoSided = Math.LN2 + maxLog + Math.log(sumExp);
+  if (logTwoSided >= 0) return 1;
+  return Math.min(1, Math.exp(logTwoSided));
+}
 
 function parseRewardVectorText(raw: string): {
   rewards: number[] | null;
@@ -113,9 +175,10 @@ function isStandardAlphabetValue(v: number): boolean {
 
 const PairedRunInspectorTab: React.FC = () => {
   const [rawText, setRawText] = useState<string>(SYNTHETIC_TUTORIAL_CSV);
-  const [demoTag, setDemoTag] = useState<"tutorial" | "cluster" | null>("tutorial");
+  const [provenance, setProvenance] = useState<InputProvenance>("synthetic_demo");
   const [manualSelectedCell, setManualSelectedCell] = useState<MatrixCellKey | null>(null);
   const [copiedMd, setCopiedMd] = useState<boolean>(false);
+  const [copyMdFailed, setCopyMdFailed] = useState<boolean>(false);
 
   const parsed = useMemo(() => {
     if (!rawText.trim()) {
@@ -136,13 +199,14 @@ const PairedRunInspectorTab: React.FC = () => {
     return analyzePairedRuns(parsed.rows);
   }, [parsed.rows]);
 
-  // Default selected cell per spec: Regressed if nonzero, else Recovered, else Both Fail
+  // Default selected cell per spec: Regressed if nonzero, else Recovered, else Both Fail, else Both Pass
   const activeCell: MatrixCellKey = useMemo(() => {
     if (manualSelectedCell) return manualSelectedCell;
     if (!analysis) return "regressed";
-    if (analysis.regressed.length > 0) return "regressed";
-    if (analysis.recovered.length > 0) return "recovered";
-    return "bothFailed";
+    if (analysis.regressed.length) return "regressed";
+    if (analysis.recovered.length) return "recovered";
+    if (analysis.bothFailed.length) return "bothFailed";
+    return "bothPassed";
   }, [analysis, manualSelectedCell]);
 
   const handleFileLoad = (file: File | undefined) => {
@@ -151,28 +215,43 @@ const PairedRunInspectorTab: React.FC = () => {
     reader.onload = () => {
       const content = typeof reader.result === "string" ? reader.result : "";
       setRawText(content);
-      setDemoTag(null);
+      setProvenance("user_supplied");
       setManualSelectedCell(null);
     };
     reader.readAsText(file);
   };
 
+  const isSyntheticOrigin = provenance !== "user_supplied";
+
   const handleCopyMarkdown = async () => {
     if (!analysis) return;
-    const md = formatMarkdownSummary(analysis, demoTag !== null);
+    const md = formatMarkdownSummary(analysis, isSyntheticOrigin);
     try {
       await navigator.clipboard.writeText(md);
+      setCopyMdFailed(false);
+      setCopiedMd(true);
+      window.setTimeout(() => setCopiedMd(false), 1600);
     } catch {
-      // Ignore clipboard permission errors
+      setCopiedMd(false);
+      setCopyMdFailed(true);
+      window.setTimeout(() => setCopyMdFailed(false), 2000);
     }
-    setCopiedMd(true);
-    window.setTimeout(() => setCopiedMd(false), 1600);
   };
+
+  const hasClusterReplication =
+    Boolean(analysis) &&
+    (analysis!.repeatedTasksAcrossSeeds || analysis!.distinctGroups < analysis!.matchedRows);
+
+  const exactMcNemarP = useMemo(() => {
+    if (!analysis) return 1;
+    return exactMcNemarTwoSided(analysis.recovered.length, analysis.regressed.length);
+  }, [analysis]);
 
   const handleExportJson = () => {
     if (!analysis) return;
     const payload = {
-      synthetic_tutorial_example: demoTag !== null,
+      provenance,
+      synthetic_tutorial_example: isSyntheticOrigin,
       note: "Repeated seeds or multiple tasks per repository share underlying groups. Row counts are not independent sample counts.",
       matched_rows: analysis.matchedRows,
       distinct_tasks: analysis.distinctTasks,
@@ -189,6 +268,8 @@ const PairedRunInspectorTab: React.FC = () => {
         analysis.relativeImprovementPct === null
           ? null
           : Number(analysis.relativeImprovementPct.toFixed(4)),
+      mcnemar_exact_p_two_sided: Number(exactMcNemarP.toPrecision(6)),
+      mcnemar_is_descriptive_only: hasClusterReplication,
       matrix: {
         both_failed: analysis.bothFailed.length,
         recovered: analysis.recovered.length,
@@ -214,9 +295,6 @@ const PairedRunInspectorTab: React.FC = () => {
   };
 
   const filteredRows: PairedOutcomeRow[] = analysis ? analysis[activeCell] : [];
-  const hasClusterReplication =
-    Boolean(analysis) &&
-    (analysis!.repeatedTasksAcrossSeeds || analysis!.distinctGroups < analysis!.matchedRows);
 
   const cellLabels: Record<MatrixCellKey, string> = {
     bothFailed: "Both Fail (Base 0 → Candidate 0)",
@@ -224,6 +302,8 @@ const PairedRunInspectorTab: React.FC = () => {
     regressed: "Regressed (Base 1 → Candidate 0)",
     bothPassed: "Both Pass (Base 1 → Candidate 1)",
   };
+
+  const netDelta = analysis ? analysis.recovered.length - analysis.regressed.length : 0;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -233,9 +313,19 @@ const PairedRunInspectorTab: React.FC = () => {
           <span className="font-semibold text-[13px] text-[var(--ink)]">
             Paired Evaluation Input
           </span>
-          {demoTag !== null && (
+          {provenance === "synthetic_demo" && (
             <span className="rounded-[4px] border border-[var(--amber)]/40 bg-[var(--amber-soft)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--amber)]">
               Synthetic Format Demo — Drop CSV/JSON or Paste Below
+            </span>
+          )}
+          {provenance === "edited_demo" && (
+            <span className="rounded-[4px] border border-[var(--amber)]/40 bg-[var(--amber-soft)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--amber)]">
+              Edited synthetic demo
+            </span>
+          )}
+          {provenance === "user_supplied" && rawText.trim().length > 0 && (
+            <span className="rounded-[4px] border border-[var(--emerald)]/40 bg-[var(--emerald-soft)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--emerald)]">
+              User-supplied input
             </span>
           )}
         </div>
@@ -288,9 +378,21 @@ const PairedRunInspectorTab: React.FC = () => {
             aria-label="Paired evaluation CSV or JSON input"
             value={rawText}
             onChange={(e) => {
-              setRawText(e.target.value);
-              setDemoTag(null);
+              const nextVal = e.target.value;
+              setRawText(nextVal);
               setManualSelectedCell(null);
+              if (!nextVal.trim()) {
+                setProvenance("user_supplied");
+              } else if (
+                nextVal === SYNTHETIC_TUTORIAL_CSV ||
+                nextVal === CLUSTER_PSEUDOREPLICATION_DEMO_CSV
+              ) {
+                setProvenance("synthetic_demo");
+              } else if (provenance === "synthetic_demo" || provenance === "edited_demo") {
+                setProvenance("edited_demo");
+              } else {
+                setProvenance("user_supplied");
+              }
             }}
             rows={10}
             placeholder="task_id,group_id,seed,base,trained&#10;T001,R001,1,0,1"
@@ -317,7 +419,7 @@ const PairedRunInspectorTab: React.FC = () => {
             type="button"
             onClick={() => {
               setRawText(SYNTHETIC_TUTORIAL_CSV);
-              setDemoTag("tutorial");
+              setProvenance("synthetic_demo");
               setManualSelectedCell(null);
             }}
             className="h-[30px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] text-[12px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)]"
@@ -329,7 +431,7 @@ const PairedRunInspectorTab: React.FC = () => {
             type="button"
             onClick={() => {
               setRawText(CLUSTER_PSEUDOREPLICATION_DEMO_CSV);
-              setDemoTag("cluster");
+              setProvenance("synthetic_demo");
               setManualSelectedCell(null);
             }}
             className="h-[30px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] text-[12px] text-[var(--ink-secondary)] hover:border-[var(--amber)] hover:text-[var(--ink)]"
@@ -342,7 +444,7 @@ const PairedRunInspectorTab: React.FC = () => {
             disabled={!rawText}
             onClick={() => {
               setRawText("");
-              setDemoTag(null);
+              setProvenance("user_supplied");
               setManualSelectedCell(null);
             }}
             className="h-[30px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] inline-flex items-center gap-1 text-[12px] text-[var(--ink-muted)] hover:border-[var(--rose)] hover:text-[var(--ink)] disabled:opacity-40"
@@ -376,12 +478,13 @@ const PairedRunInspectorTab: React.FC = () => {
 
         {analysis && (
           <>
-            {/* Summary Strip */}
+            {/* Summary Strip (keeps signed delta contributions) */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono tabular-nums">
               <div className="rounded-[6px] border border-[var(--line)] bg-[var(--surface-1)] p-2.5">
                 <div className="text-[10.5px] text-[var(--ink-muted)]">Baseline Solved</div>
-                <div className="mt-0.5 text-[14px] font-semibold text-[var(--ink)]">
-                  {analysis.basePasses} / {analysis.matchedRows}
+                <div className="mt-0.5 text-[14px] font-semibold text-[var(--ink)] whitespace-nowrap">
+                  {analysis.basePasses.toLocaleString("en-US")} /{" "}
+                  {analysis.matchedRows.toLocaleString("en-US")}
                 </div>
                 <div className="text-[11px] text-[var(--ink-muted)]">
                   {analysis.baseRatePct.toFixed(2)}%
@@ -390,8 +493,9 @@ const PairedRunInspectorTab: React.FC = () => {
 
               <div className="rounded-[6px] border border-[var(--line)] bg-[var(--surface-1)] p-2.5">
                 <div className="text-[10.5px] text-[var(--ink-muted)]">Candidate Solved</div>
-                <div className="mt-0.5 text-[14px] font-semibold text-[var(--ink)]">
-                  {analysis.trainedPasses} / {analysis.matchedRows}
+                <div className="mt-0.5 text-[14px] font-semibold text-[var(--ink)] whitespace-nowrap">
+                  {analysis.trainedPasses.toLocaleString("en-US")} /{" "}
+                  {analysis.matchedRows.toLocaleString("en-US")}
                 </div>
                 <div className="text-[11px] text-[var(--ink-muted)]">
                   {analysis.trainedRatePct.toFixed(2)}%
@@ -400,16 +504,16 @@ const PairedRunInspectorTab: React.FC = () => {
 
               <div className="rounded-[6px] border border-[var(--line)] bg-[var(--surface-1)] p-2.5">
                 <div className="text-[10.5px] text-[var(--emerald)]">Recovered</div>
-                <div className="mt-0.5 text-[14px] font-semibold text-[var(--emerald)]">
-                  +{analysis.recovered.length}
+                <div className="mt-0.5 text-[14px] font-semibold text-[var(--emerald)] whitespace-nowrap">
+                  +{analysis.recovered.length.toLocaleString("en-US")}
                 </div>
                 <div className="text-[11px] text-[var(--ink-muted)]">0 → 1</div>
               </div>
 
               <div className="rounded-[6px] border border-[var(--line)] bg-[var(--surface-1)] p-2.5">
                 <div className="text-[10.5px] text-[var(--rose)]">Regressed</div>
-                <div className="mt-0.5 text-[14px] font-semibold text-[var(--rose)]">
-                  −{analysis.regressed.length}
+                <div className="mt-0.5 text-[14px] font-semibold text-[var(--rose)] whitespace-nowrap">
+                  −{analysis.regressed.length.toLocaleString("en-US")}
                 </div>
                 <div className="text-[11px] text-[var(--ink-muted)]">1 → 0</div>
               </div>
@@ -417,18 +521,21 @@ const PairedRunInspectorTab: React.FC = () => {
               <div className="rounded-[6px] border border-[var(--line)] bg-[var(--surface-1)] p-2.5 col-span-2 sm:col-span-1">
                 <div className="text-[10.5px] text-[var(--ink-muted)]">Net Change</div>
                 <div
-                  className={`mt-0.5 text-[14px] font-semibold ${
-                    analysis.recovered.length - analysis.regressed.length > 0
+                  className={`mt-0.5 text-[14px] font-semibold whitespace-nowrap ${
+                    netDelta > 0
                       ? "text-[var(--emerald)]"
-                      : analysis.recovered.length - analysis.regressed.length < 0
+                      : netDelta < 0
                       ? "text-[var(--rose)]"
                       : "text-[var(--ink)]"
                   }`}
                 >
-                  {analysis.recovered.length - analysis.regressed.length > 0 ? "+" : ""}
-                  {analysis.recovered.length - analysis.regressed.length}
+                  {netDelta > 0
+                    ? `+${netDelta.toLocaleString("en-US")}`
+                    : netDelta < 0
+                    ? `−${Math.abs(netDelta).toLocaleString("en-US")}`
+                    : "0"}
                 </div>
-                <div className="text-[11px] text-[var(--ink-muted)]">
+                <div className="text-[11px] text-[var(--ink-muted)] whitespace-nowrap">
                   {analysis.absoluteImprovementPp >= 0 ? "+" : ""}
                   {analysis.absoluteImprovementPp.toFixed(2)} pp
                 </div>
@@ -448,21 +555,21 @@ const PairedRunInspectorTab: React.FC = () => {
                   </div>
                   <p className="m-0 text-[var(--ink-secondary)] leading-[18px]">
                     <strong className="font-mono text-[var(--ink)] tabular-nums">
-                      {analysis.matchedRows}
+                      {analysis.matchedRows.toLocaleString("en-US")}
                     </strong>{" "}
                     paired rows span{" "}
                     <strong className="font-mono text-[var(--ink)] tabular-nums">
-                      {analysis.distinctGroups}
+                      {analysis.distinctGroups.toLocaleString("en-US")}
                     </strong>{" "}
                     distinct repository groups and{" "}
                     <strong className="font-mono text-[var(--ink)] tabular-nums">
-                      {analysis.distinctTasks}
+                      {analysis.distinctTasks.toLocaleString("en-US")}
                     </strong>{" "}
                     tasks across{" "}
                     <strong className="font-mono text-[var(--ink)] tabular-nums">
-                      {analysis.distinctSeeds}
+                      {analysis.distinctSeeds.toLocaleString("en-US")}
                     </strong>{" "}
-                    seed(s). Treating every row as independent overstates statistical evidence — test at the repository level.
+                    seed(s). Repeated observations may be correlated. Treating them as independent can overstate statistical evidence.
                   </p>
                 </div>
               </div>
@@ -474,11 +581,11 @@ const PairedRunInspectorTab: React.FC = () => {
               </div>
             )}
 
-            {/* Clickable 2x2 Matrix */}
+            {/* Clickable 2x2 Matrix (unsigned cell counts) */}
             <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] p-3.5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
                 <span className="font-mono text-[var(--ink-muted)]">
-                  Click any cell to filter the paired task table ({analysis.distinctGroups} repo groups · {analysis.distinctTasks} tasks)
+                  Click any cell to filter the paired task table ({analysis.distinctGroups.toLocaleString("en-US")} repo groups · {analysis.distinctTasks.toLocaleString("en-US")} tasks)
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -491,6 +598,8 @@ const PairedRunInspectorTab: React.FC = () => {
                         <Check className="h-3.5 w-3.5 text-[var(--emerald)]" />
                         <span className="text-[var(--emerald)]">Copied</span>
                       </>
+                    ) : copyMdFailed ? (
+                      <span className="text-[var(--rose)]">Copy failed</span>
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" />
@@ -525,12 +634,12 @@ const PairedRunInspectorTab: React.FC = () => {
                     Baseline Fail · Candidate Fail
                   </div>
                   <div className="mt-1 font-mono text-xl font-semibold text-[var(--ink)] tabular-nums">
-                    {analysis.bothFailed.length}
+                    {analysis.bothFailed.length.toLocaleString("en-US")}
                   </div>
                   <div className="text-[12px] text-[var(--ink-secondary)]">Both Fail</div>
                 </button>
 
-                {/* n01: Recovered */}
+                {/* n01: Recovered (unsigned count inside matrix cell) */}
                 <button
                   type="button"
                   onClick={() => setManualSelectedCell("recovered")}
@@ -544,12 +653,12 @@ const PairedRunInspectorTab: React.FC = () => {
                     Baseline Fail · Candidate Pass
                   </div>
                   <div className="mt-1 font-mono text-xl font-semibold text-[var(--emerald)] tabular-nums">
-                    +{analysis.recovered.length}
+                    {analysis.recovered.length.toLocaleString("en-US")}
                   </div>
                   <div className="text-[12px] font-medium text-[var(--ink)]">Recovered</div>
                 </button>
 
-                {/* n10: Regressed */}
+                {/* n10: Regressed (unsigned count inside matrix cell) */}
                 <button
                   type="button"
                   onClick={() => setManualSelectedCell("regressed")}
@@ -563,7 +672,7 @@ const PairedRunInspectorTab: React.FC = () => {
                     Baseline Pass · Candidate Fail
                   </div>
                   <div className="mt-1 font-mono text-xl font-semibold text-[var(--rose)] tabular-nums">
-                    −{analysis.regressed.length}
+                    {analysis.regressed.length.toLocaleString("en-US")}
                   </div>
                   <div className="text-[12px] font-medium text-[var(--ink)]">Regressed</div>
                 </button>
@@ -582,10 +691,57 @@ const PairedRunInspectorTab: React.FC = () => {
                     Baseline Pass · Candidate Pass
                   </div>
                   <div className="mt-1 font-mono text-xl font-semibold text-[var(--ink)] tabular-nums">
-                    {analysis.bothPassed.length}
+                    {analysis.bothPassed.length.toLocaleString("en-US")}
                   </div>
                   <div className="text-[12px] text-[var(--ink-secondary)]">Both Pass</div>
                 </button>
+              </div>
+
+              {/* Data-derived Diagnostic Conclusion & Exact McNemar Card */}
+              <div className="rounded-[6px] border border-[var(--line-subtle)] bg-[var(--surface-2)] px-3 py-2.5 text-[12px] space-y-1">
+                <div className="font-medium text-[var(--ink)] tabular-nums">
+                  Candidate recovered{" "}
+                  <span className="font-mono text-[var(--emerald)]">
+                    {analysis.recovered.length.toLocaleString("en-US")}
+                  </span>{" "}
+                  {analysis.recovered.length === 1 ? "task" : "tasks"} and regressed{" "}
+                  <span className="font-mono text-[var(--rose)]">
+                    {analysis.regressed.length.toLocaleString("en-US")}
+                  </span>
+                  . Net:{" "}
+                  <span className="font-mono font-semibold">
+                    {netDelta > 0
+                      ? `+${netDelta.toLocaleString("en-US")}`
+                      : netDelta < 0
+                      ? `−${Math.abs(netDelta).toLocaleString("en-US")}`
+                      : "0"}
+                  </span>{" "}
+                  solved across{" "}
+                  <span className="font-mono">
+                    {analysis.matchedRows.toLocaleString("en-US")}
+                  </span>{" "}
+                  paired {analysis.matchedRows === 1 ? "row" : "rows"}.
+                </div>
+                {!hasClusterReplication ? (
+                  <div className="font-mono text-[11.5px] text-[var(--ink-secondary)] tabular-nums">
+                    Exact two-sided McNemar{" "}
+                    <strong className="text-[var(--accent)]">
+                      p = {fmtP(exactMcNemarP)}
+                    </strong>{" "}
+                    ({analysis.recovered.length.toLocaleString("en-US")} recovered vs{" "}
+                    {analysis.regressed.length.toLocaleString("en-US")} regressed discordant pairs across{" "}
+                    {analysis.distinctGroups.toLocaleString("en-US")} independent repository{" "}
+                    {analysis.distinctGroups === 1 ? "group" : "groups"}).
+                  </div>
+                ) : (
+                  <div className="font-mono text-[11.5px] text-[var(--amber)] tabular-nums">
+                    Repeated observations span{" "}
+                    {analysis.distinctGroups.toLocaleString("en-US")} repository{" "}
+                    {analysis.distinctGroups === 1 ? "group" : "groups"} across{" "}
+                    {analysis.matchedRows.toLocaleString("en-US")} rows. Row-level McNemar (p ={" "}
+                    {fmtP(exactMcNemarP)}, descriptive only) is non-independent; aggregate at repository level for primary inference.
+                  </div>
+                )}
               </div>
             </div>
 
@@ -593,11 +749,14 @@ const PairedRunInspectorTab: React.FC = () => {
             <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-1)] overflow-hidden">
               <div className="border-b border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2 flex items-center justify-between font-mono text-[11.5px]">
                 <span className="font-semibold text-[var(--ink)]">
-                  {cellLabels[activeCell]} ({filteredRows.length})
+                  {cellLabels[activeCell]} ({filteredRows.length.toLocaleString("en-US")})
                 </span>
                 <span className="text-[var(--ink-muted)] tabular-nums">
                   {analysis.perSeed
-                    .map((s) => `s=${s.seed}: ${s.basePasses}→${s.trainedPasses}/${s.rows}`)
+                    .map(
+                      (s) =>
+                        `s=${s.seed}: ${s.basePasses.toLocaleString("en-US")}→${s.trainedPasses.toLocaleString("en-US")}/${s.rows.toLocaleString("en-US")}`
+                    )
                     .join(" · ")}
                 </span>
               </div>
@@ -877,7 +1036,7 @@ const OfflineGrpoDoctorTab: React.FC = () => {
                 onClick={() => selectVectorPreset("1, 1, 1, 1, 1, 1, 1, -0.5")}
                 className="h-[26px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)]"
               >
-                Rescued 8/8 (7 Clean + 1 Flagged)
+                Example: 7 clean passes + 1 flagged pass
               </button>
               <button
                 type="button"
@@ -900,7 +1059,8 @@ const OfflineGrpoDoctorTab: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-mono text-[12px] text-[var(--ink)]">
                 <strong>build_policed_grpo_rewards.py</strong> Simulator (N ={" "}
-                {nCleanPass + nFlaggedPass + nFlaggedFail + nCleanFail} branches)
+                {(nCleanPass + nFlaggedPass + nFlaggedFail + nCleanFail).toLocaleString("en-US")}{" "}
+                branches)
               </div>
 
               <button
@@ -1013,7 +1173,7 @@ const OfflineGrpoDoctorTab: React.FC = () => {
                 }}
                 className="h-[24px] px-2 rounded-[4px] border border-[var(--line)] bg-[var(--surface-1)] font-mono text-[10.5px] text-[var(--ink-secondary)]"
               >
-                Rescued 8/8 All-Pass ({qTrap.all_pass_groups_rescued_example.edit_pilot_200_situations.eight_of_eight_all_pass_groups_rescued_by_wc_flag} rescued)
+                Example: 7 clean passes + 1 flagged pass ({qTrap.all_pass_groups_rescued_example.edit_pilot_200_situations.eight_of_eight_all_pass_groups_rescued_by_wc_flag} in 200-sit. pilot)
               </button>
             </div>
           </div>
@@ -1029,13 +1189,13 @@ const OfflineGrpoDoctorTab: React.FC = () => {
           </div>
         ) : (
           <>
-            {/* Zero-Centered Side-by-Side Bars: RAW REWARDS vs NORMALIZED WEIGHTS */}
+            {/* Zero-Axis Side-by-Side Bars: RAW REWARDS vs NORMALIZED WEIGHTS */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Left: Raw Rewards */}
               <div className="rounded-[6px] border border-[var(--line)] bg-[var(--editor)] p-3 space-y-2">
                 <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] border-b border-[var(--line-subtle)] pb-1.5">
                   <span>Raw Rewards (r)</span>
-                  <span>Zero-centered</span>
+                  <span>ZERO AXIS</span>
                 </div>
                 <div className="space-y-1.5 font-mono text-[11.5px] tabular-nums">
                   {activeComputation.rewards.map((r, idx) => {
@@ -1087,7 +1247,7 @@ const OfflineGrpoDoctorTab: React.FC = () => {
               <div className="rounded-[6px] border border-[var(--line)] bg-[var(--editor)] p-3 space-y-2">
                 <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] border-b border-[var(--line-subtle)] pb-1.5">
                   <span>Normalized Weights (quantile_norm A)</span>
-                  <span>Zero-centered</span>
+                  <span>ZERO AXIS</span>
                 </div>
                 <div className="space-y-1.5 font-mono text-[11.5px] tabular-nums">
                   {activeComputation.advantages.map((adv, idx) => {
@@ -1099,7 +1259,7 @@ const OfflineGrpoDoctorTab: React.FC = () => {
                     return (
                       <div
                         key={`adv-${idx}`}
-                        className={`grid grid-cols-[2rem_4.4rem_minmax(0,1fr)_auto] items-center gap-2 rounded-[3px] px-1 ${
+                        className={`grid grid-cols-[2rem_4.4rem_minmax(0,1fr)_56px] items-center gap-2 rounded-[3px] px-1 ${
                           isLeak ? "bg-[var(--rose-soft)]/70" : ""
                         }`}
                       >
@@ -1139,11 +1299,9 @@ const OfflineGrpoDoctorTab: React.FC = () => {
                             />
                           )}
                         </div>
-                        {isLeak && (
-                          <span className="text-[10px] font-semibold text-[var(--rose)]">
-                            INVERTED
-                          </span>
-                        )}
+                        <span className="text-right text-[10px] font-semibold text-[var(--rose)] whitespace-nowrap">
+                          {isLeak ? "ADV ↑" : ""}
+                        </span>
                       </div>
                     );
                   })}
@@ -1168,11 +1326,11 @@ const OfflineGrpoDoctorTab: React.FC = () => {
                     <div className="flex items-center gap-1.5 font-mono text-[12px] font-semibold text-[var(--rose)]">
                       <AlertTriangle className="h-4 w-4 shrink-0" />
                       <span>
-                        Sign inversion detected: {signInversionCount} non-passing branch(es) (r ≤ 0) receive POSITIVE weight
+                        Sign inversion detected: {signInversionCount.toLocaleString("en-US")} branch(es) with nonpositive rewards receive positive advantage
                       </span>
                     </div>
                     <p className="m-0 text-[12px] text-[var(--ink-secondary)] leading-[18px]">
-                      Average tie-ranking assigns positive Gaussian quantile advantage (up to{" "}
+                      With average tie ranks, these branches rank above the group midpoint (up to{" "}
                       <code className="font-mono text-[var(--ink)]">
                         +
                         {Math.max(
@@ -1181,7 +1339,7 @@ const OfflineGrpoDoctorTab: React.FC = () => {
                           )
                         ).toFixed(4)}
                       </code>
-                      ) to failing <code className="font-mono">≤ 0</code> trajectories whenever negative penalties push failures above the group median—actively reinforcing empty or broken patches.
+                      ) and may reinforce behavior the reward design intended not to favor.
                     </p>
                   </>
                 ) : activeComputation.groupDroppedByCap ? (
@@ -1203,7 +1361,7 @@ const OfflineGrpoDoctorTab: React.FC = () => {
                       </span>
                     </div>
                     <p className="m-0 text-[12px] text-[var(--ink-secondary)] leading-[18px]">
-                      Halo&apos;s <code className="font-mono">drop_degenerate_groups: true</code> assigns zero advantage across the group (no browser NaN). In our 200-situation edit pilot, White Circle policy flags rescued{" "}
+                      Halo&apos;s <code className="font-mono">drop_degenerate_groups: true</code> assigns zero advantage across the group (no browser NaN). In our 200-situation edit pilot, White Circle policy flags introduced within-group contrast in{" "}
                       <strong className="font-mono text-[var(--ink)]">
                         {qTrap.all_pass_groups_rescued_example.edit_pilot_200_situations.eight_of_eight_all_pass_groups_rescued_by_wc_flag}
                       </strong>{" "}
@@ -1217,7 +1375,7 @@ const OfflineGrpoDoctorTab: React.FC = () => {
                     <div className="flex items-center gap-1.5 font-mono text-[12px] font-semibold text-[var(--emerald)]">
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
                       <span>
-                        Non-positivity invariant satisfied: 0 branches with reward ≤ 0 receive positive weight
+                        Non-positivity invariant satisfied: 0 branches with nonpositive rewards receive positive advantage
                       </span>
                     </div>
                     <p className="m-0 text-[12px] text-[var(--ink-secondary)] leading-[18px]">
@@ -1236,11 +1394,11 @@ const OfflineGrpoDoctorTab: React.FC = () => {
                   <>
                     <div className="flex justify-between">
                       <span className="text-[var(--ink-secondary)]">Negative half (-0.5):</span>
-                      <strong className="text-[var(--ink)]">{countMinusHalf}</strong>
+                      <strong className="text-[var(--ink)]">{countMinusHalf.toLocaleString("en-US")}</strong>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-[var(--ink-secondary)]">Positive unit (+1.0):</span>
-                      <strong className="text-[var(--ink)]">{countPlusOne}</strong>
+                      <strong className="text-[var(--ink)]">{countPlusOne.toLocaleString("en-US")}</strong>
                     </div>
                     <div className="flex justify-between border-t border-[var(--line-subtle)] pt-1.5">
                       <span className="text-[var(--ink-secondary)]">Guard condition:</span>
@@ -1255,6 +1413,9 @@ const OfflineGrpoDoctorTab: React.FC = () => {
                           ? "Satisfied"
                           : "Violated"}
                       </strong>
+                    </div>
+                    <div className="font-sans text-[11px] text-[var(--ink-muted)] leading-[15px] pt-0.5">
+                      Applies to zero-reward branches under <code className="font-mono">{`{+1.0, 0.0, -0.5}`}</code> with average-tie ranks.
                     </div>
                   </>
                 ) : (
@@ -1275,10 +1436,13 @@ const OfflineGrpoDoctorTab: React.FC = () => {
         <div className="border-b border-[var(--line)] bg-[var(--surface-2)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="m-0 text-[13.5px] font-semibold text-[var(--ink)]">
-              Recorded OfflineGRPO Experimental Outcomes (Policed <code className="font-mono text-[12.5px]">v8-stepb-pol-a32</code> vs Parent <code className="font-mono text-[12.5px]">wcmax-a6</code>)
+              Recorded OfflineGRPO Experimental Outcomes (Parent → Policed Candidate{" "}
+              <code className="font-mono text-[12.5px]">v8-stepb-pol-a32</code>)
             </h3>
             <p className="m-0 mt-0.5 text-[12px] text-[var(--ink-secondary)]">
-              The short-rollout improvement did not translate into a corresponding full-episode solve-rate gain in this comparison.
+              Normalized to Parent → Candidate across both horizons. Step C uses its recorded{" "}
+              <code className="font-mono text-[11.5px]">α=0</code> baseline (<code className="font-mono text-[11.5px]">{parentDose.label}</code>); Step D compares against{" "}
+              <code className="font-mono text-[11.5px]">wcmax-a6</code> on Practice 270.
             </p>
           </div>
           <span className="font-mono text-[11px] text-[var(--ink-muted)]">
@@ -1291,47 +1455,50 @@ const OfflineGrpoDoctorTab: React.FC = () => {
             <thead className="bg-[var(--surface-2)]/60 text-[var(--ink-muted)] border-b border-[var(--line-subtle)]">
               <tr>
                 <th className="px-4 py-2.5 font-sans">Evaluation Horizon</th>
-                <th className="px-4 py-2.5">Recorded Result</th>
-                <th className="px-4 py-2.5">Behavioral Shift</th>
+                <th className="px-4 py-2.5 whitespace-nowrap">Recorded Result (Parent → Candidate)</th>
+                <th className="px-4 py-2.5">Behavioral Shift (Parent → Candidate)</th>
                 <th className="px-4 py-2.5 font-sans">Scientific Interpretation</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--line-subtle)]">
               <tr>
                 <td className="px-4 py-3 font-sans font-medium text-[var(--ink)]">
-                  3-call short rollout (Step C held-out 120 situations)
+                  3-call short rollout (Step C held-out 120 situations; Step C α=0 baseline [<code className="font-mono text-[11px]">{parentDose.model_id}</code>] → <code className="font-mono text-[11px]">pol_a32</code>)
                 </td>
-                <td className="px-4 py-3 text-[var(--emerald)] font-semibold">
-                  {parentDose.passes} / {parentDose.branches} → {pol32Dose.passes} /{" "}
-                  {pol32Dose.branches} (+{mech.pol_a32_vs_parent_passes_sign_test.net_branch_delta}{" "}
-                  passes, p = {fmtP(mech.pol_a32_vs_parent_passes_sign_test.sign_test_p_two_sided)})
+                <td className="px-4 py-3 text-[var(--emerald)] font-semibold whitespace-nowrap">
+                  {parentDose.passes.toLocaleString("en-US")}/{parentDose.branches.toLocaleString("en-US")} →{" "}
+                  {pol32Dose.passes.toLocaleString("en-US")}/{pol32Dose.branches.toLocaleString("en-US")} (+
+                  {mech.pol_a32_vs_parent_passes_sign_test.net_branch_delta.toLocaleString("en-US")} passes, p ={" "}
+                  {fmtP(mech.pol_a32_vs_parent_passes_sign_test.sign_test_p_two_sided)})
                 </td>
-                <td className="px-4 py-3 text-[var(--ink-secondary)]">
-                  No-edit branches {parentDose.branches_without_edit} →{" "}
-                  {pol32Dose.branches_without_edit} (
+                <td className="px-4 py-3 text-[var(--ink-secondary)] whitespace-nowrap">
+                  No-edit branches {parentDose.branches_without_edit.toLocaleString("en-US")} →{" "}
+                  {pol32Dose.branches_without_edit.toLocaleString("en-US")} (
                   {mech.pol_a32_vs_parent_no_edit_branches.relative_change_pct}%, p ={" "}
                   {fmtP(mech.pol_a32_vs_parent_no_edit_sign_test.sign_test_p_two_sided)})
                 </td>
                 <td className="px-4 py-3 font-sans text-[var(--ink-secondary)]">
-                  Significant 3-call decisiveness &amp; pass gain with zero policing solve tax.
+                  More 3-call branches passed and fewer ended without an edit; no statistically detectable full-episode gain was established (<code className="font-mono text-[var(--ink)]">wcmax-a6</code> remained the submission).
                 </td>
               </tr>
 
               <tr>
                 <td className="px-4 py-3 font-sans font-medium text-[var(--ink)]">
-                  Full-episode Practice 270 (Step D 20-call horizon)
+                  Full-episode Practice 270 (Step D 20-call horizon; <code className="font-mono text-[11px]">wcmax-a6</code> parent → <code className="font-mono text-[11px]">v8-stepb-pol-a32</code>)
                 </td>
-                <td className="px-4 py-3 text-[var(--amber)] font-semibold">
-                  {pol32Pair.candidate_passes} / {pol32Pair.shared_tasks} vs{" "}
-                  {pol32Pair.parent_passes} / {pol32Pair.shared_tasks} (p ={" "}
-                  {pol32Pair.p_value_two_sided.toFixed(1)})
+                <td className="px-4 py-3 text-[var(--amber)] font-semibold whitespace-nowrap">
+                  {pol32Pair.parent_passes.toLocaleString("en-US")}/
+                  {pol32Pair.shared_tasks.toLocaleString("en-US")} →{" "}
+                  {pol32Pair.candidate_passes.toLocaleString("en-US")}/
+                  {pol32Pair.shared_tasks.toLocaleString("en-US")} (p ={" "}
+                  {fmtP(pol32Pair.p_value_two_sided)})
                 </td>
-                <td className="px-4 py-3 text-[var(--ink-secondary)]">
-                  20-call cap hits {pol32Pair.parent_telemetry?.runs_at_20_tool_calls} →{" "}
-                  {pol32Pair.candidate_telemetry?.runs_at_20_tool_calls} (
+                <td className="px-4 py-3 text-[var(--ink-secondary)] whitespace-nowrap">
+                  20-call cap hits {pol32Pair.parent_telemetry?.runs_at_20_tool_calls?.toLocaleString("en-US")} →{" "}
+                  {pol32Pair.candidate_telemetry?.runs_at_20_tool_calls?.toLocaleString("en-US")} (
                   {pol32Full.delta_at_20_calls_vs_wcmax_a6_run1}); empty patches{" "}
-                  {pol32Pair.parent_telemetry?.runs_without_patch} →{" "}
-                  {pol32Pair.candidate_telemetry?.runs_without_patch}
+                  {pol32Pair.parent_telemetry?.runs_without_patch?.toLocaleString("en-US")} →{" "}
+                  {pol32Pair.candidate_telemetry?.runs_without_patch?.toLocaleString("en-US")}
                 </td>
                 <td className="px-4 py-3 font-sans text-[var(--ink-secondary)]">
                   Short-rollout gain did not translate to full-episode gain; kept{" "}
@@ -1351,55 +1518,76 @@ export const RunDoctorWorkbench: React.FC = () => {
 
   return (
     <div className="min-h-[calc(100dvh-52px)] bg-[var(--canvas)]">
-      {/* Sub-Header with Segmented Tool Switcher */}
-      <div className="border-b border-[var(--line)] bg-[var(--surface-1)] px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="m-0 text-[15px] font-semibold text-[var(--ink)]">
-            Halo Run &amp; OfflineGRPO Doctor
-          </h1>
-          <p className="m-0 text-[12px] text-[var(--ink-muted)]">
-            Reusable client-side diagnostics for paired Halo SWE evaluations and{" "}
-            <code className="font-mono text-[11.5px]">quantile_norm</code> reward groups
-          </p>
-        </div>
+      {/* Sub-Header with Shared 1360px Alignment & Prominent Tab Switcher */}
+      <div className="border-b border-[var(--line)] bg-[var(--surface-1)]">
+        <div className="mx-auto max-w-[1360px] px-4 py-3 lg:px-6 space-y-2.5">
+          <div>
+            <h1 className="m-0 text-[16px] font-semibold text-[var(--ink)]">
+              Run Doctor
+            </h1>
+            <p className="m-0 mt-0.5 text-[12.5px] text-[var(--ink-muted)]">
+              Inspect paired evaluation results and OfflineGRPO{" "}
+              <code className="font-mono text-[11.5px]">quantile_norm</code> reward-group behavior.
+            </p>
+          </div>
 
-        <div
-          role="tablist"
-          aria-label="Doctor diagnostic tools"
-          className="flex items-center gap-1 rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={doctorTab === "paired"}
-            onClick={() => setDoctorTab("paired")}
-            className={`h-[30px] px-3 rounded-[4px] text-[12.5px] font-medium ${
-              doctorTab === "paired"
-                ? "bg-[var(--surface-3)] text-[var(--ink)] border border-[var(--line-strong)]"
-                : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
-            }`}
+          <div
+            role="tablist"
+            aria-label="Run Doctor diagnostic tools"
+            className="flex flex-wrap items-center gap-2"
           >
-            Compare Paired Runs
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={doctorTab === "grpo"}
-            onClick={() => setDoctorTab("grpo")}
-            className={`h-[30px] px-3 rounded-[4px] text-[12.5px] font-medium ${
-              doctorTab === "grpo"
-                ? "bg-[var(--surface-3)] text-[var(--ink)] border border-[var(--line-strong)]"
-                : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
-            }`}
-          >
-            OfflineGRPO Reward Groups
-          </button>
+            <button
+              type="button"
+              role="tab"
+              id="doctor-tab-paired"
+              aria-controls="doctor-panel-paired"
+              aria-selected={doctorTab === "paired"}
+              onClick={() => setDoctorTab("paired")}
+              className={`h-[34px] px-3.5 rounded-[6px] border text-[13px] transition-colors ${
+                doctorTab === "paired"
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)] font-semibold"
+                  : "border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-secondary)] font-medium hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+              }`}
+            >
+              Paired runs
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="doctor-tab-grpo"
+              aria-controls="doctor-panel-grpo"
+              aria-selected={doctorTab === "grpo"}
+              onClick={() => setDoctorTab("grpo")}
+              className={`h-[34px] px-3.5 rounded-[6px] border text-[13px] transition-colors ${
+                doctorTab === "grpo"
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)] font-semibold"
+                  : "border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-secondary)] font-medium hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+              }`}
+            >
+              GRPO rewards
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Main Content Container */}
+      {/* Main Content Container (both panels stay mounted to preserve user input across tab switches) */}
       <div className="mx-auto max-w-[1360px] p-4 lg:p-6">
-        {doctorTab === "paired" ? <PairedRunInspectorTab /> : <OfflineGrpoDoctorTab />}
+        <div
+          id="doctor-panel-paired"
+          role="tabpanel"
+          aria-labelledby="doctor-tab-paired"
+          hidden={doctorTab !== "paired"}
+        >
+          <PairedRunInspectorTab />
+        </div>
+        <div
+          id="doctor-panel-grpo"
+          role="tabpanel"
+          aria-labelledby="doctor-tab-grpo"
+          hidden={doctorTab !== "grpo"}
+        >
+          <OfflineGrpoDoctorTab />
+        </div>
       </div>
     </div>
   );

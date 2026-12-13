@@ -99,10 +99,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      ...(appCss
+        ? [
+            {
+              rel: "stylesheet",
+              href: appCss,
+            },
+          ]
+        : []),
       { rel: "icon", href: HALO_SVG_FAVICON, type: "image/svg+xml" },
     ],
   }),

@@ -66,7 +66,9 @@ export function parseReplayStepOutput(step: ReplayStep): {
       if (typeof parsed.diff === "string") {
         const metaParts = [
           parsed.filepath,
-          parsed.strategy ? `strategy=${parsed.strategy}` : null,
+          parsed.strategy
+            ? `strategy=${parsed.strategy === "exact" ? "exact string match" : parsed.strategy}`
+            : null,
           parsed.occurrences !== undefined ? `occurrences=${parsed.occurrences}` : null,
         ].filter(Boolean);
         return {
@@ -89,7 +91,9 @@ export function parseReplayStepOutput(step: ReplayStep): {
         const filepath = fpMatch?.[1] ?? step.target;
         const metaParts = [
           filepath,
-          stratMatch?.[1] ? `strategy=${stratMatch[1]}` : null,
+          stratMatch?.[1]
+            ? `strategy=${stratMatch[1] === "exact" ? "exact string match" : stratMatch[1]}`
+            : null,
           occMatch?.[1] ? `occurrences=${occMatch[1]}` : null,
         ].filter(Boolean);
         const unescaped = unescapeJsonStringFragment(fragment);
@@ -186,10 +190,15 @@ export function classifyDiffLine(
 
 interface DiffLinesBlockProps {
   lines: string[];
-  compact?: boolean;
+  compact?: boolean | undefined;
+  showLineNumbers?: boolean | undefined;
 }
 
-export const DiffLinesBlock: React.FC<DiffLinesBlockProps> = ({ lines, compact = false }) => {
+export const DiffLinesBlock: React.FC<DiffLinesBlockProps> = ({
+  lines,
+  compact = false,
+  showLineNumbers = !compact,
+}) => {
   return (
     <div
       className={`font-mono ${
@@ -209,10 +218,20 @@ export const DiffLinesBlock: React.FC<DiffLinesBlockProps> = ({ lines, compact =
             ? "diff-line--header font-medium"
             : "diff-line--context";
 
+        if (!showLineNumbers) {
+          return (
+            <div key={idx} className={rowClass}>
+              <pre className="m-0 px-3 whitespace-pre-wrap break-words font-mono text-inherit leading-inherit">
+                {line || " "}
+              </pre>
+            </div>
+          );
+        }
+
         return (
           <div key={idx} className={`grid grid-cols-[2.5rem_minmax(0,1fr)] ${rowClass}`}>
             <span className="select-none bg-[var(--editor-gutter)] px-2 text-right text-[11px] text-[var(--ink-disabled)] tabular-nums border-r border-[var(--line-subtle)]">
-              {idx + 1}
+              {(idx + 1).toLocaleString("en-US")}
             </span>
             <pre className="m-0 px-2.5 whitespace-pre-wrap break-words font-mono text-inherit leading-inherit">
               {line || " "}
@@ -245,10 +264,10 @@ export const EmptyPatchForensicCard: React.FC<EmptyPatchForensicCardProps> = ({
             <span aria-hidden="true" className="text-[15px]">
               ∅
             </span>
-            <span>No submitted patch</span>
+            <span>Empty patch · No submitted changes</span>
           </span>
           <span className="rounded-[4px] border border-[var(--amber)]/30 bg-[var(--amber-soft)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--amber)] tabular-nums">
-            {patchBytes} B
+            {patchBytes.toLocaleString("en-US")} B
           </span>
         </div>
 
@@ -257,7 +276,7 @@ export const EmptyPatchForensicCard: React.FC<EmptyPatchForensicCardProps> = ({
             <p className="m-0">
               Target file opened at{" "}
               <span className="font-mono font-semibold text-[var(--cyan)] tabular-nums">
-                call {firstReferenceReadCall}
+                call {firstReferenceReadCall.toLocaleString("en-US")}
               </span>
               .
             </p>
@@ -267,7 +286,7 @@ export const EmptyPatchForensicCard: React.FC<EmptyPatchForensicCardProps> = ({
           <p className="m-0">
             Run ended after{" "}
             <span className="font-mono font-semibold text-[var(--ink)] tabular-nums">
-              {totalToolCalls}
+              {totalToolCalls.toLocaleString("en-US")}
             </span>{" "}
             tool calls ({outcome === "no_patch" ? "no edit issued" : outcome}).
           </p>
@@ -277,7 +296,7 @@ export const EmptyPatchForensicCard: React.FC<EmptyPatchForensicCardProps> = ({
           <span>0 bytes changed</span>
           {firstReferenceReadCall !== null && totalToolCalls > firstReferenceReadCall && (
             <span className="text-[var(--amber)]">
-              {totalToolCalls - firstReferenceReadCall} post-target calls · 0 edits
+              {(totalToolCalls - firstReferenceReadCall).toLocaleString("en-US")} post-target calls · 0 edits
             </span>
           )}
         </div>
@@ -325,18 +344,22 @@ export const TracePatchViewer: React.FC<TracePatchViewerProps> = ({
             {trace.resolved ? "✓ Sealed pytest PASSED" : "× Sealed pytest FAILED"}
           </span>
           <span className="text-[var(--ink-secondary)] tabular-nums">
-            {trace.patch_bytes.toLocaleString()} B submitted · {hunks.length} recorded edit{" "}
-            {hunks.length === 1 ? "hunk" : "hunks"}
+            {trace.patch_bytes.toLocaleString("en-US")} B submitted ·{" "}
+            {hunks.length.toLocaleString("en-US")} recorded edit{" "}
+            {hunks.length === 1 ? "excerpt" : "excerpts"}
           </span>
         </div>
         <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-          Recorded edit_file excerpt
+          Recorded edit_file excerpts
         </span>
       </div>
 
       {hunks.map((hunk, i) => {
         const isReached = activeStepIndex >= hunk.stepIndex;
         const isCurrent = activeStepIndex === hunk.stepIndex;
+        const strategyLabel =
+          hunk.strategy === "exact" ? "exact string match" : hunk.strategy;
+
         return (
           <div key={`${hunk.turnIndex}-${i}`} className="bg-[var(--editor)]">
             <div
@@ -346,11 +369,11 @@ export const TracePatchViewer: React.FC<TracePatchViewerProps> = ({
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span className="rounded-[4px] bg-[var(--emerald-soft)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--emerald)] tabular-nums">
-                  Call {hunk.callNumber}
+                  Call {hunk.callNumber.toLocaleString("en-US")}
                 </span>
                 <span className="truncate font-semibold text-[var(--ink)]">{hunk.filepath}</span>
-                {hunk.strategy && (
-                  <span className="text-[11px] text-[var(--ink-muted)]">({hunk.strategy})</span>
+                {strategyLabel && (
+                  <span className="text-[11px] text-[var(--ink-muted)]">({strategyLabel})</span>
                 )}
               </div>
               <div className="flex items-center gap-2">
@@ -365,16 +388,24 @@ export const TracePatchViewer: React.FC<TracePatchViewerProps> = ({
                     onClick={() => onJumpToStep(hunk.stepIndex)}
                     className="rounded-[4px] border border-[var(--line)] bg-[var(--surface-1)] px-2 py-0.5 text-[10.5px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)]"
                   >
-                    Inspect Turn {hunk.turnIndex}
+                    Inspect Turn {hunk.turnIndex.toLocaleString("en-US")}
                   </button>
                 )}
               </div>
             </div>
-            <DiffLinesBlock lines={hunk.lines} compact />
+
             {hunk.truncatedExcerpt && (
-              <div className="px-3 py-1 bg-[var(--surface-1)] border-t border-[var(--line-subtle)] font-mono text-[10.5px] text-[var(--ink-muted)]">
-                Recorded 420-byte trace excerpt · Full submitted working-tree patch ={" "}
-                {trace.patch_bytes.toLocaleString()} B
+              <div className="px-3 py-1.5 bg-[var(--amber-soft)]/45 border-b border-[var(--line-subtle)] font-mono text-[11px] text-[var(--ink-secondary)] tabular-nums">
+                Recorded edit excerpt · 420 B captured in trace · Full submitted patch ={" "}
+                {trace.patch_bytes.toLocaleString("en-US")} B
+              </div>
+            )}
+
+            <DiffLinesBlock lines={hunk.lines} compact />
+
+            {hunk.truncatedExcerpt && (
+              <div className="px-3 py-1.5 bg-[var(--surface-1)] border-t border-[var(--line-subtle)] font-mono text-[10.5px] text-[var(--ink-muted)] text-center">
+                ── End of recorded excerpt · remaining submitted patch evaluated in sealed pytest ──
               </div>
             )}
           </div>

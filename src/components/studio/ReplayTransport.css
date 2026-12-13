@@ -5,12 +5,13 @@
 
 .replay-transport {
   height: 96px;
+  flex-shrink: 0;
   border-top: 1px solid var(--line);
   background: var(--surface-1);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 6px 12px;
+  padding: 3px 12px;
   user-select: none;
 }
 
@@ -18,15 +19,15 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .replay-timeline-row {
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
+  grid-template-columns: 76px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
-  height: 20px;
+  height: 22px;
 }
 
 .replay-timeline-label {
@@ -43,7 +44,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   align-items: center;
-  height: 20px;
+  height: 22px;
   background: var(--surface-2);
   border: 1px solid var(--line-subtle);
   border-radius: 4px;
@@ -52,7 +53,7 @@
 
 .replay-node-btn {
   position: relative;
-  height: 18px;
+  height: 20px;
   width: 100%;
   min-width: 10px;
   display: inline-flex;
@@ -64,35 +65,33 @@
   cursor: pointer;
   border-radius: 3px;
   font-family: var(--font-code);
-  font-size: 10.5px;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1;
+  z-index: 1;
   transition:
     background-color var(--duration-fast) var(--ease),
     transform var(--duration-fast) var(--ease),
     color var(--duration-fast) var(--ease);
 }
 
-.replay-node-btn:hover {
+.replay-node-btn:hover:not(:disabled) {
   background: var(--surface-hover);
 }
 
-.replay-node-btn:active {
+.replay-node-btn:active:not(:disabled) {
   transform: scale(0.94);
+}
+
+.replay-node-btn:disabled {
+  cursor: default;
+  opacity: 0.35;
 }
 
 .replay-node-btn:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 0;
   z-index: 3;
-}
-
-.replay-node-btn--active {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.replay-node-btn--future {
-  opacity: 0.48;
 }
 
 .replay-node-btn--located {
@@ -113,16 +112,32 @@
 
 .replay-node-btn--pass {
   color: var(--emerald);
-  font-weight: 700;
 }
 
 .replay-node-btn--fail {
   color: var(--rose);
-  font-weight: 700;
 }
 
 .replay-node-btn--exhausted {
   color: var(--amber);
+}
+
+.replay-node-btn--located,
+.replay-node-btn--edit,
+.replay-node-btn--pass,
+.replay-node-btn--fail,
+.replay-node-btn--exhausted {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.replay-node-btn--future {
+  opacity: 0.72;
+}
+
+.replay-node-btn--active {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .replay-node-btn--idle {
@@ -139,7 +154,21 @@
   pointer-events: none;
   border-radius: 1px;
   transition: left var(--duration-fast) var(--ease);
-  z-index: 2;
+  z-index: 0;
+}
+
+.replay-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 14px;
+  padding-left: 84px;
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  line-height: 14px;
+  color: var(--ink-muted);
+  overflow: hidden;
 }
 
 .replay-controls-bar {
@@ -147,7 +176,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  height: 32px;
+  height: 28px;
 }
 
 .replay-controls-group {
@@ -242,10 +271,15 @@
     color var(--duration-fast) var(--ease);
 }
 
-.replay-milestone-btn:hover {
+.replay-milestone-btn:hover:not(:disabled) {
   background: var(--surface-hover);
   border-color: var(--accent);
   color: var(--ink);
+}
+
+.replay-milestone-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .replay-milestone-btn--active {
@@ -262,8 +296,14 @@
 @media (max-width: 1023px) {
   .replay-transport {
     height: auto;
-    gap: 8px;
+    gap: 6px;
     padding: 8px 12px;
+  }
+
+  .replay-legend-row {
+    padding-left: 0;
+    height: auto;
+    flex-wrap: wrap;
   }
 
   .replay-controls-bar {

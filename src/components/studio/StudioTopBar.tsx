@@ -56,6 +56,7 @@ export const StudioTopBar: React.FC = () => {
     artifactResults,
     runArtifactVerification,
   } = useStudio();
+  const [infoOpen, setInfoOpen] = React.useState(false);
 
   const meta = leaderboardMetrics.project_metadata;
   const fresh = leaderboardMetrics.preregistered_fresh300_benchmark;
@@ -63,24 +64,57 @@ export const StudioTopBar: React.FC = () => {
   const fresh2 = fresh.two_run_paired_report;
   const freshMean = fresh3?.fresh300_task_level_3run_mean ?? fresh2.fresh300_task_level_2run_mean;
   const freshPooled = fresh3?.fresh300_pooled_900 ?? fresh2.fresh300_pooled_600;
-  const seedCount = fresh3?.fresh300_seed3_s20261101 ? 3 : 2;
+
+  const fresh3Record: Record<string, unknown> = fresh3 ? { ...fresh3 } : {};
+  const rawPlainSeeds = fresh3Record["plain"];
+  const plainSeedsRecord =
+    typeof rawPlainSeeds === "object" && rawPlainSeeds !== null
+      ? (rawPlainSeeds as Record<string, unknown>)
+      : null;
+  const seedKeyCount = plainSeedsRecord
+    ? Object.keys(plainSeedsRecord).length
+    : Object.keys(fresh3Record).filter((k) => k.startsWith("fresh300_seed")).length;
+  const seedCount =
+    seedKeyCount ||
+    (freshMean.tasks > 0 ? Math.round(freshPooled.n / freshMean.tasks) : 3) ||
+    3;
+
+  const plainEmptyTotal = freshPooled.plain_empty_patch;
+  const wcmaxEmptyTotal = freshPooled.wcmax_empty_patch;
+  const plainMeanEmpty = plainEmptyTotal / seedCount;
+  const wcmaxMeanEmpty = wcmaxEmptyTotal / seedCount;
+
   const emptyReductionPct =
     freshMean.empty_patch_reduction_pct ??
-    (((freshPooled.wcmax_empty_patch - freshPooled.plain_empty_patch) /
-      freshPooled.plain_empty_patch) *
-      100);
+    (((wcmaxEmptyTotal - plainEmptyTotal) / plainEmptyTotal) * 100);
+  const formattedReduction =
+    emptyReductionPct < 0
+      ? `−${Math.abs(emptyReductionPct).toFixed(1)}%`
+      : `${emptyReductionPct.toFixed(1)}%`;
 
   const matchedCount = artifactResults.filter((r) => r.matches).length;
+  const totalArtifacts = artifactResults.length || integrityProgress.total || 8;
 
   const handleIntegrityClick = () => {
-    if (integrityState === "unchecked" || integrityState === "error" || integrityState === "mismatch") {
-      void runArtifactVerification();
+    if (integrityState === "checking") return;
+    if (integrityState === "verified") {
+      switchMode("evidence", { evidenceSection: "integrity" });
+      return;
     }
-    switchMode("evidence", { evidenceSection: "integrity" });
+    void runArtifactVerification();
   };
 
+  const integrityTitle =
+    integrityState === "verified"
+      ? "8/8 SHA-256 artifacts verified — click to inspect full digest table"
+      : integrityState === "checking"
+      ? "Verifying raw /data/*.json bytes locally via browser WebCrypto SHA-256…"
+      : integrityState === "mismatch" || integrityState === "error"
+      ? "SHA-256 verification failed — click to retry in place"
+      : "Verify raw /data/*.json bytes in place via browser WebCrypto SHA-256 against the 8 locked digests";
+
   return (
-    <header className="h-[52px] shrink-0 border-b border-[var(--line)] bg-[var(--surface-1)] px-3 lg:px-4 flex items-center justify-between gap-2 select-none z-30">
+    <header className="sticky top-0 z-50 h-[52px] shrink-0 border-b border-[var(--line)] bg-[var(--surface-1)] px-3 lg:px-4 flex items-center justify-between gap-2 select-none">
       {/* Left: Halo incomplete-ring mark + wordmark */}
       <div className="flex items-center gap-2 shrink-0">
         <button
@@ -122,8 +156,8 @@ export const StudioTopBar: React.FC = () => {
               >
                 {tab.keyHint} ·
               </span>
-              <span className="hidden md:inline">{tab.label}</span>
-              <span className="md:hidden">{tab.shortLabel}</span>
+              <span className="hidden xl:inline">{tab.label}</span>
+              <span className="xl:hidden">{tab.shortLabel}</span>
               {isActive && (
                 <span
                   aria-hidden="true"
@@ -137,46 +171,49 @@ export const StudioTopBar: React.FC = () => {
 
       {/* Right: 3 clickable research KPI pills + WebCrypto SHA-256 badge + ? Shortcuts popover */}
       <div className="flex items-center gap-1.5 shrink-0">
-        {/* KPI Pill 1: fresh300 mean per seed */}
+        {/* KPI Pill 1 (highest priority, >=1024px): fresh300 mean per seed */}
         <button
           type="button"
           onClick={() => switchMode("evidence", { evidenceSection: "overview" })}
-          title={`Mean solved tasks per seed across ${seedCount} blind fresh300 evaluations. Aggregate: ${freshPooled.plain_passes} → ${freshPooled.wcmax_passes} solved out of ${freshPooled.n} per model.`}
-          className="hidden xl:inline-flex h-[26px] items-center gap-1.5 rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] px-2 font-mono text-[11.5px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)] tabular-nums"
+          title={`Mean solved tasks per seed across ${seedCount.toLocaleString("en-US")} blind fresh300 evaluations. Aggregate: ${freshPooled.plain_passes.toLocaleString("en-US")} → ${freshPooled.wcmax_passes.toLocaleString("en-US")} solved out of ${freshPooled.n.toLocaleString("en-US")} per model.`}
+          className="hidden lg:inline-flex h-[26px] items-center gap-1.5 rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] px-2 font-mono text-[11.5px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)] tabular-nums"
         >
           <span className="text-[var(--ink-muted)]">fresh300</span>
           <span className="font-semibold text-[var(--ink)]">
             {freshMean.plain_mean_passes.toFixed(2)} → {freshMean.wcmax_mean_passes.toFixed(2)}
           </span>
-          <span className="text-[var(--ink-muted)]">/ {freshMean.tasks}</span>
+          <span className="text-[var(--ink-muted)]">/ {freshMean.tasks.toLocaleString("en-US")}</span>
         </button>
 
-        {/* KPI Pill 2: p-value */}
+        {/* KPI Pill 2 (>=1536px): p-value */}
         <button
           type="button"
           onClick={() => switchMode("evidence", { evidenceSection: "overview" })}
-          title="Repository-level exact paired two-sided sign-flip test across 300 unseen repositories."
+          title={`Repository-level exact paired two-sided sign-flip test across ${freshMean.tasks.toLocaleString("en-US")} unseen repositories.`}
           className="hidden 2xl:inline-flex h-[26px] items-center rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] px-2 font-mono text-[11.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)] tabular-nums"
         >
           p = {fmtP(freshMean.task_exact_paired_signflip_p_two_sided)}
         </button>
 
-        {/* KPI Pill 3: empty patches drop */}
+        {/* KPI Pill 3 (>=1280px): empty patches drop */}
         <button
           type="button"
           onClick={() => switchMode("evidence", { evidenceSection: "overview" })}
-          title={`Empty submitted patches per seed: ${(freshMean.plain_mean_empty_patch ?? 70.33).toFixed(2)} → ${(freshMean.wcmax_mean_empty_patch ?? 43.33).toFixed(2)} (${emptyReductionPct.toFixed(2)}%).`}
-          className="hidden lg:inline-flex h-[26px] items-center rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] px-2 font-mono text-[11.5px] text-[var(--emerald)] hover:border-[var(--emerald)] tabular-nums"
+          title={`Empty submitted patches per seed: ${plainMeanEmpty.toFixed(2)} → ${wcmaxMeanEmpty.toFixed(2)} (${emptyReductionPct.toFixed(2)}%). Aggregate: ${plainEmptyTotal.toLocaleString("en-US")} → ${wcmaxEmptyTotal.toLocaleString("en-US")} across ${freshPooled.n.toLocaleString("en-US")} evaluations.`}
+          className="hidden xl:inline-flex h-[26px] items-center rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] px-2 font-mono text-[11.5px] hover:border-[var(--emerald)] tabular-nums"
         >
-          {emptyReductionPct < 0 ? `−${Math.abs(emptyReductionPct).toFixed(1)}%` : `${emptyReductionPct.toFixed(1)}%`}{" "}
-          empty patches
+          <span className="inline-flex items-center gap-1.5">
+            <span className="font-semibold text-[var(--emerald)]">{formattedReduction}</span>
+            <span className="text-[var(--ink-muted)]">empty patches</span>
+          </span>
         </button>
 
         {/* WebCrypto SHA-256 Live Verifier Badge */}
         <button
           type="button"
           onClick={handleIntegrityClick}
-          title="Verify raw /data/*.json bytes locally via browser WebCrypto SHA-256 against the 8 locked digests"
+          disabled={integrityState === "checking"}
+          title={integrityTitle}
           className={`h-[28px] px-2.5 rounded-[6px] border inline-flex items-center gap-1.5 font-mono text-[11.5px] font-medium whitespace-nowrap tabular-nums ${
             integrityState === "verified"
               ? "border-[var(--emerald)]/40 bg-[var(--emerald-soft)] text-[var(--emerald)] hover:border-[var(--emerald)]"
@@ -191,18 +228,22 @@ export const StudioTopBar: React.FC = () => {
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
               <span>
-                Checking {integrityProgress.completed}/{integrityProgress.total}
+                Checking {integrityProgress.completed.toLocaleString("en-US")}/
+                {integrityProgress.total.toLocaleString("en-US")}
               </span>
             </>
           ) : integrityState === "verified" ? (
             <>
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-              <span>✓ SHA-256 {matchedCount}/8</span>
+              <span>
+                ✓ SHA-256 {matchedCount.toLocaleString("en-US")}/
+                {totalArtifacts.toLocaleString("en-US")}
+              </span>
             </>
           ) : integrityState === "mismatch" || integrityState === "error" ? (
             <>
               <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-              <span>Integrity error</span>
+              <span>Retry verification</span>
             </>
           ) : (
             <>
@@ -213,7 +254,7 @@ export const StudioTopBar: React.FC = () => {
         </button>
 
         {/* Keyboard Shortcuts & Provenance Popover */}
-        <Popover>
+        <Popover open={infoOpen} onOpenChange={setInfoOpen}>
           <PopoverTrigger asChild>
             <button
               type="button"
@@ -263,11 +304,24 @@ export const StudioTopBar: React.FC = () => {
                 <div>Submitted: {meta.submitted_final_model} (base {meta.base_model})</div>
                 <div>
                   Halo {meta.halo_version} @ {meta.halo_base_commit.slice(0, 8)} ·{" "}
-                  {meta.closed_model_traces_used} closed traces
+                  {meta.closed_model_traces_used.toLocaleString("en-US")} closed traces
                 </div>
                 <div className="text-[var(--emerald)]">
                   Zero external runtime calls · 100% browser-local
                 </div>
+              </div>
+
+              <div className="border-t border-[var(--line-subtle)] pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInfoOpen(false);
+                    switchMode("evidence", { evidenceSection: "integrity" });
+                  }}
+                  className="w-full h-[28px] rounded-[6px] border border-[var(--line)] bg-[var(--surface-3)] px-2.5 font-mono text-[11px] font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] inline-flex items-center justify-center"
+                >
+                  Open SHA-256 verification table →
+                </button>
               </div>
             </div>
           </PopoverContent>

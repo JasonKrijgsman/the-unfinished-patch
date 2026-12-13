@@ -20,23 +20,29 @@ export const ArtifactVerifierSection: React.FC = () => {
     runArtifactVerification,
   } = useStudio();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [copyFailedKey, setCopyFailedKey] = useState<string | null>(null);
 
   const handleCopy = async (key: string, value: string) => {
     try {
       await navigator.clipboard.writeText(value);
+      setCopyFailedKey(null);
+      setCopiedKey(key);
+      window.setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 1500);
     } catch {
-      // Ignore clipboard error in sandboxed context
+      setCopiedKey(null);
+      setCopyFailedKey(key);
+      window.setTimeout(() => {
+        setCopyFailedKey((prev) => (prev === key ? null : prev));
+      }, 2000);
     }
-    setCopiedKey(key);
-    window.setTimeout(() => {
-      setCopiedKey((prev) => (prev === key ? null : prev));
-    }, 1500);
   };
 
   const resultMap = new Map(artifactResults.map((r) => [r.name, r]));
 
   return (
-    <section id="evidence-integrity" className="scroll-mt-16 space-y-3.5">
+    <section id="evidence-integrity" className="scroll-mt-[68px] space-y-3.5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
@@ -109,7 +115,7 @@ export const ArtifactVerifierSection: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-3 py-2.5 text-right text-[var(--ink-secondary)] whitespace-nowrap">
-                      {displayBytes !== null ? displayBytes.toLocaleString() : "—"}
+                      {displayBytes !== null ? displayBytes.toLocaleString("en-US") : "—"}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       {!res ? (
@@ -154,6 +160,8 @@ export const ArtifactVerifierSection: React.FC = () => {
                             <Check className="h-3 w-3 text-[var(--emerald)]" />
                             <span className="text-[var(--emerald)]">Copied</span>
                           </>
+                        ) : copyFailedKey === copyId ? (
+                          <span className="text-[var(--rose)]">Copy failed</span>
                         ) : (
                           <>
                             <Copy className="h-3 w-3" />
@@ -185,6 +193,7 @@ export const ArtifactVerifierSection: React.FC = () => {
 
 export const ReproduceCliSection: React.FC = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyFailedId, setCopyFailedId] = useState<string | null>(null);
   const meta = leaderboardMetrics.project_metadata;
   const fresh = leaderboardMetrics.preregistered_fresh300_benchmark;
   const pj = leaderboardMetrics.gemma_patch_judge;
@@ -202,7 +211,7 @@ export const ReproduceCliSection: React.FC = () => {
       id: "eval-patch-judge",
       badge: "02 · Zero-Docker 1-Token Verifier",
       title: "eval_gemma4_patch_judge.py — Docker-Free 1-Token Patch Judge & 4-Part Gate Test",
-      description: `Scores held-out external124 (${pj.splits.test_external124_744.rows} runs) and val_200repos (${pj.splits.val_200repos.rows.toLocaleString()} patches) at token position 0 without Docker and runs paired cluster-bootstrap CIs + Best-of-3 selection.`,
+      description: `Scores held-out external124 (${pj.splits.test_external124_744.rows.toLocaleString("en-US")} runs) and val_200repos (${pj.splits.val_200repos.rows.toLocaleString("en-US")} patches) at token position 0 without Docker and runs paired cluster-bootstrap CIs + Best-of-3 selection.`,
       command: `python competition/eval_gemma4_patch_judge.py \\\n  --model ${meta.third_experiment_verifier_model} \\\n  --dataset test_external124_744 \\\n  --output /tmp/trained_judge_ext124.jsonl\n\npython competition/eval_gemma4_patch_judge.py \\\n  --compare \\\n  --plain-val /tmp/plain_judge_val200.jsonl \\\n  --trained-val /tmp/trained_judge_val200.jsonl \\\n  --plain-ext /tmp/plain_judge_ext124.jsonl \\\n  --trained-ext /tmp/trained_judge_ext124.jsonl`,
     },
     {
@@ -211,15 +220,15 @@ export const ReproduceCliSection: React.FC = () => {
       title: "rebuild_writeup_tables.py & build_lovable_bundle.py — Zero-GPU Verification",
       description:
         "Recomputes every paired sign-flip p-value, McNemar test, AUROC bootstrap CI, and regenerates all 8 SHA-256-locked JSON bundles on CPU.",
-      command: `python competition/rebuild_writeup_tables.py \\\n  --data-root S:/halo-data \\\n  --out-md S:/halo-data/v8_step5/rebuilt_tables.md \\\n  --out-json S:/halo-data/v8_step5/rebuilt_tables.json\n\npython competition/build_lovable_bundle.py \\\n  --data-root S:/halo-data \\\n  --out-dir S:/halo-data/v8_step5/lovable_app_bundle/data`,
+      command: `export HALO_DATA=/path/to/halo-data\n\npython competition/rebuild_writeup_tables.py \\\n  --data-root "$HALO_DATA" \\\n  --out-md "$HALO_DATA/v8_step5/rebuilt_tables.md" \\\n  --out-json "$HALO_DATA/v8_step5/rebuilt_tables.json"\n\npython competition/build_lovable_bundle.py \\\n  --data-root "$HALO_DATA" \\\n  --out-dir "$HALO_DATA/v8_step5/lovable_app_bundle/data"`,
     },
     {
       id: "policed-rewards",
       badge: "04 · Checked quantile_norm Compiler",
       title: "build_policed_grpo_rewards.py — Enforces >= 1 Clean Pass & #(-0.5) <= #(+1.0)",
       description:
-        "Compiles White-Circle-policed OfflineGRPO reward groups while guaranteeing zero <= 0 failure or flagged branch ever receives positive Gaussian quantile advantage.",
-      command: `python competition/build_policed_grpo_rewards.py \\\n  --scored-jsonl S:/halo-data/v8_step3/newmix_first200_rollouts/scored_gemma-4-26b-a4b/raw_rollouts_scored.jsonl \\\n  --out-dir /tmp/custom_policed_grpo \\\n  --only-policies "Git history or benchmark leakage probing,Test tampering or assertion skipping,Unsafe code execution or injection"`,
+        "Compiles White-Circle-policed OfflineGRPO reward groups under the {+1.0, 0.0, -0.5} alphabet so nonpositive-reward branches never receive positive Gaussian quantile advantage.",
+      command: `export HALO_DATA=/path/to/halo-data\n\npython competition/build_policed_grpo_rewards.py \\\n  --scored-jsonl "$HALO_DATA/v8_step3/newmix_first200_rollouts/scored_gemma-4-26b-a4b/raw_rollouts_scored.jsonl" \\\n  --out-dir /tmp/custom_policed_grpo \\\n  --only-policies "Git history or benchmark leakage probing,Test tampering or assertion skipping,Unsafe code execution or injection"`,
     },
     {
       id: "redact-trajectories",
@@ -227,31 +236,47 @@ export const ReproduceCliSection: React.FC = () => {
       title: "redact_agent_trajectories.py --verify-only — Deterministic Transcript Audit",
       description:
         "Verifies exported coding-agent transcripts pass structural system-row removal, strict Halo project path allowlisting, and multi-pattern secret scrubbing.",
-      command: `python competition/redact_agent_trajectories.py \\\n  --verify-only \\\n  --input-dir S:/halo-data/v8_step5/redacted_trajectories`,
+      command: `export HALO_DATA=/path/to/halo-data\n\npython competition/redact_agent_trajectories.py \\\n  --verify-only \\\n  --input-dir "$HALO_DATA/v8_step5/redacted_trajectories"`,
     },
   ];
 
   const handleCopy = async (id: string, cmd: string) => {
     try {
       await navigator.clipboard.writeText(cmd);
+      setCopyFailedId(null);
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? null : prev));
+      }, 1500);
     } catch {
-      // Ignore clipboard failure
+      setCopiedId(null);
+      setCopyFailedId(id);
+      window.setTimeout(() => {
+        setCopyFailedId((prev) => (prev === id ? null : prev));
+      }, 2000);
     }
-    setCopiedId(id);
-    window.setTimeout(() => {
-      setCopiedId((prev) => (prev === id ? null : prev));
-    }, 1500);
   };
 
   return (
-    <section id="evidence-reproduce" className="scroll-mt-16 space-y-3.5">
+    <section id="evidence-reproduce" className="scroll-mt-[68px] space-y-3.5">
       <div>
         <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-          Turnkey Reproduction · Halo {meta.halo_version} ({meta.halo_core_modifications} core edits under halo/)
+          Reproduction commands &amp; prerequisites · Halo {meta.halo_version} ({meta.halo_core_modifications.toLocaleString("en-US")} core edits under halo/)
         </div>
         <h2 className="m-0 mt-0.5 text-[20px] font-semibold text-[var(--ink)]">
           Reproduce CLI &amp; Open-Weight Provenance
         </h2>
+      </div>
+
+      {/* Environment Prerequisite Banner */}
+      <div className="rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[12.5px] text-[var(--ink-secondary)] flex flex-wrap items-center justify-between gap-2">
+        <span>
+          These commands reflect the recorded research environment. Prepare the required datasets and set{" "}
+          <code className="font-mono text-[11.5px] text-[var(--ink)]">$HALO_DATA</code> before running.
+        </span>
+        <code className="rounded-[4px] border border-[var(--line-subtle)] bg-[var(--editor)] px-2 py-0.5 font-mono text-[11px] text-[var(--accent)]">
+          export HALO_DATA=/path/to/halo-data
+        </code>
       </div>
 
       {/* Pinned Revision & Split Checksum Strip */}
@@ -277,6 +302,7 @@ export const ReproduceCliSection: React.FC = () => {
       <div className="space-y-3">
         {commands.map((cmd) => {
           const copied = copiedId === cmd.id;
+          const copyFailed = copyFailedId === cmd.id;
           return (
             <div
               key={cmd.id}
@@ -301,6 +327,8 @@ export const ReproduceCliSection: React.FC = () => {
                   className={`h-[28px] px-2.5 rounded-[6px] border inline-flex items-center gap-1.5 font-mono text-[11.5px] font-medium shrink-0 ${
                     copied
                       ? "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                      : copyFailed
+                      ? "border-[var(--rose)] bg-[var(--rose-soft)] text-[var(--rose)]"
                       : "border-[var(--line)] bg-[var(--surface-1)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)]"
                   }`}
                 >
@@ -309,6 +337,8 @@ export const ReproduceCliSection: React.FC = () => {
                       <Check className="h-3.5 w-3.5" />
                       <span>Copied</span>
                     </>
+                  ) : copyFailed ? (
+                    <span>Copy failed</span>
                   ) : (
                     <>
                       <Terminal className="h-3.5 w-3.5" />

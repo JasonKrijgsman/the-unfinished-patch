@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Shuffle,
   RotateCcw,
@@ -23,6 +23,10 @@ export const PatchJudgeWorkbench: React.FC = () => {
   const [problemOpen, setProblemOpen] = useState<boolean>(true);
   const [filterDisagreements, setFilterDisagreements] = useState<boolean>(false);
 
+  const diffScrollRef = useRef<HTMLDivElement | null>(null);
+  const inspectorRef = useRef<HTMLElement | null>(null);
+  const railRef = useRef<HTMLDivElement | null>(null);
+
   const cards = judgeDeck.cards;
   const sb = judgeDeck.scoreboard_benchmarks;
   const meta = leaderboardMetrics.project_metadata;
@@ -33,6 +37,12 @@ export const PatchJudgeWorkbench: React.FC = () => {
   const card = (cards[cardIndex] ?? cards[0])!;
   const userGuess = guesses[card.card_number];
   const isRevealed = userGuess !== undefined;
+  const hasPatchDiff = Boolean(card.patch_diff?.trim());
+
+  const safeGithubUrl =
+    typeof card.github_url === "string" && /^https:\/\/github\.com\//i.test(card.github_url)
+      ? card.github_url
+      : null;
 
   const deckFalsePositiveChecks = useMemo(
     () => cards.filter((c) => c.check_signal === "passed" && !c.resolved).length,
@@ -99,12 +109,13 @@ export const PatchJudgeWorkbench: React.FC = () => {
 
   const handlePredict = useCallback(
     (passVerdict: boolean) => {
+      if (!card.patch_diff?.trim()) return;
       setGuesses((prev) => {
         if (prev[card.card_number] !== undefined) return prev;
         return { ...prev, [card.card_number]: passVerdict };
       });
     },
-    [card.card_number, setGuesses]
+    [card.card_number, card.patch_diff, setGuesses]
   );
 
   const handleNextPatch = useCallback(() => {
@@ -127,7 +138,7 @@ export const PatchJudgeWorkbench: React.FC = () => {
     setCardIndex((prev) => (prev + 1) % cards.length);
   }, [cardIndex, cards, disagreementIndices, filterDisagreements, guesses, setCardIndex]);
 
-  const handleShuffleUnplayed = useCallback(() => {
+  const handleRandomUnplayed = useCallback(() => {
     if (unplayedIndices.length === 0) return;
     const pool = unplayedIndices.filter((idx) => idx !== cardIndex);
     const candidates = pool.length > 0 ? pool : unplayedIndices;
@@ -143,26 +154,69 @@ export const PatchJudgeWorkbench: React.FC = () => {
     setCardIndex(0);
   }, [setCardIndex, setGuesses]);
 
+  // Reset diff and inspector vertical & horizontal scroll positions on card change
+  useEffect(() => {
+    if (diffScrollRef.current) {
+      diffScrollRef.current.scrollTop = 0;
+      diffScrollRef.current.scrollLeft = 0;
+      diffScrollRef.current
+        .querySelectorAll<HTMLElement>(".overflow-x-auto, .overflow-y-auto, pre")
+        .forEach((el) => {
+          if (el === railRef.current) return;
+          el.scrollTop = 0;
+          el.scrollLeft = 0;
+        });
+    }
+    if (inspectorRef.current) {
+      inspectorRef.current.scrollTop = 0;
+      inspectorRef.current.scrollLeft = 0;
+    }
+    if (railRef.current) {
+      const activePill = railRef.current.querySelector<HTMLElement>(
+        `[data-card-pill="${card.card_number}"]`
+      );
+      if (activePill) {
+        const rail = railRef.current;
+        const left = activePill.offsetLeft - 12;
+        const right = activePill.offsetLeft + activePill.offsetWidth + 12;
+        if (left < rail.scrollLeft) {
+          rail.scrollLeft = Math.max(0, left);
+        } else if (right > rail.scrollLeft + rail.clientWidth) {
+          rail.scrollLeft = right - rail.clientWidth;
+        }
+      }
+    }
+  }, [card.card_number]);
+
   // Keyboard shortcuts: A (Ship/Pass), R (Reject/Fail), Enter (Next Patch after reveal)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isEditableTarget(e.target)) return;
 
-      if ((e.key === "a" || e.key === "A") && !isRevealed) {
+      if ((e.key === "a" || e.key === "A") && !isRevealed && hasPatchDiff) {
         e.preventDefault();
         handlePredict(true);
-      } else if ((e.key === "r" || e.key === "R") && !isRevealed) {
+      } else if ((e.key === "r" || e.key === "R") && !isRevealed && hasPatchDiff) {
         e.preventDefault();
         handlePredict(false);
       } else if (e.key === "Enter" && isRevealed) {
+        const active = document.activeElement;
+        if (
+          active instanceof HTMLElement &&
+          (active.tagName === "BUTTON" ||
+            active.tagName === "A" ||
+            active.closest("button, a, [role='button']") !== null)
+        ) {
+          return;
+        }
         e.preventDefault();
         handleNextPatch();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleNextPatch, handlePredict, isRevealed]);
+  }, [handleNextPatch, handlePredict, hasPatchDiff, isRevealed]);
 
   const diffLines = useMemo(() => {
     if (!card.patch_diff || !card.patch_diff.trim()) return [];
@@ -194,6 +248,15 @@ export const PatchJudgeWorkbench: React.FC = () => {
   const judgeRightAtPrior = card.trained_judge_verdict_train_prior === card.resolved;
   const userRight = isRevealed && userGuess === card.resolved;
 
+  const formattedYouPlayed =
+    playedStats.played === 0
+      ? "—"
+      : `${playedStats.yourCorrect.toLocaleString("en-US")}/${playedStats.played.toLocaleString("en-US")}`;
+  const formattedJudgePlayed =
+    playedStats.played === 0
+      ? "—"
+      : `${playedStats.judgePriorCorrect.toLocaleString("en-US")}/${playedStats.played.toLocaleString("en-US")}`;
+
   return (
     <div className="flex flex-col lg:h-[calc(100dvh-52px)] lg:overflow-hidden bg-[var(--canvas)]">
       {/* Sub-header Bar */}
@@ -203,7 +266,8 @@ export const PatchJudgeWorkbench: React.FC = () => {
             Beat the Patch Judge
           </h1>
           <span className="hidden md:inline text-[12px] text-[var(--ink-muted)]">
-            Can you predict sealed pytest outcomes across {judgeDeck.deck_size} held-out candidate diffs?
+            Can you predict sealed pytest outcomes across{" "}
+            {judgeDeck.deck_size.toLocaleString("en-US")} held-out candidate diffs?
           </span>
           <Popover>
             <PopoverTrigger asChild>
@@ -234,26 +298,48 @@ export const PatchJudgeWorkbench: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <div className="flex items-center gap-2 rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-[11.5px] tabular-nums">
             <span className="text-[var(--ink-muted)]">
-              Patch <strong className="text-[var(--ink)]">{String(card.card_number).padStart(2, "0")}</strong>/{judgeDeck.deck_size}
+              Patch{" "}
+              <strong className="text-[var(--ink)]">
+                {String(card.card_number).padStart(2, "0")}
+              </strong>
+              /{judgeDeck.deck_size.toLocaleString("en-US")}
             </span>
             <span className="text-[var(--line-strong)]">|</span>
             <span className="text-[var(--ink-secondary)]">
-              You <strong className="text-[var(--accent)]">{playedStats.yourCorrect}/{playedStats.played}</strong>
+              You: <strong className="text-[var(--accent)]">{formattedYouPlayed}</strong>
             </span>
             <span className="text-[var(--line-strong)]">|</span>
             <span className="text-[var(--ink-secondary)]">
-              Judge <strong className="text-[var(--ink)]">{playedStats.judgePriorCorrect}/{playedStats.played}</strong>
+              {playedStats.played === 0 ? "Judge:" : "Judge (1/3 prior):"}{" "}
+              <strong className="text-[var(--ink)]">{formattedJudgePlayed}</strong>
             </span>
+            {playedStats.played > 0 && (
+              <>
+                <span className="hidden xl:inline text-[var(--line-strong)]">|</span>
+                <span className="hidden xl:inline text-[var(--ink-secondary)]">
+                  Judge mistakes caught:{" "}
+                  <strong
+                    className={
+                      playedStats.youCaughtJudgeMistakes > 0
+                        ? "text-[var(--emerald)]"
+                        : "text-[var(--ink)]"
+                    }
+                  >
+                    {playedStats.youCaughtJudgeMistakes.toLocaleString("en-US")}
+                  </strong>
+                </span>
+              </>
+            )}
           </div>
 
           <button
             type="button"
-            onClick={handleShuffleUnplayed}
+            onClick={handleRandomUnplayed}
             disabled={unplayedIndices.length === 0}
             className="h-[30px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)] disabled:opacity-40 tabular-nums"
           >
             <Shuffle className="h-3.5 w-3.5" />
-            <span>Shuffle Unplayed ({unplayedIndices.length})</span>
+            <span>Random unplayed ({unplayedIndices.length.toLocaleString("en-US")})</span>
           </button>
 
           <button
@@ -271,9 +357,15 @@ export const PatchJudgeWorkbench: React.FC = () => {
       {/* Main 2-Column Workbench: Left Diff + Context (minmax(0,1fr)), Right Verdict Inspector (340px) */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* Left Column: Candidate Patch Inspector */}
-        <div className="run-content flex flex-col bg-[var(--editor)] border-b lg:border-b-0 lg:border-r border-[var(--line)]">
-          {/* 40-Card Compact Index Rail */}
-          <div className="border-b border-[var(--line)] bg-[var(--surface-1)] px-3 py-2 flex flex-wrap items-center gap-1">
+        <div
+          ref={diffScrollRef}
+          className="run-content flex flex-col bg-[var(--editor)] border-b lg:border-b-0 lg:border-r border-[var(--line)]"
+        >
+          {/* 40-Card Non-Wrapping Horizontal Selector Rail */}
+          <div
+            ref={railRef}
+            className="shrink-0 border-b border-[var(--line)] bg-[var(--surface-1)] px-3 py-2 flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar"
+          >
             {cards.map((c, idx) => {
               const g = guesses[c.card_number];
               const answered = g !== undefined;
@@ -301,14 +393,15 @@ export const PatchJudgeWorkbench: React.FC = () => {
                 <button
                   key={c.card_number}
                   type="button"
+                  data-card-pill={c.card_number}
                   onClick={() => {
                     setCheckExcerptOpen(false);
                     setCardIndex(idx);
                   }}
-                  title={`Patch #${c.card_number}: ${c.repo} (${c.task_id})`}
-                  className={`h-[22px] w-[24px] rounded-[4px] border font-mono text-[10.5px] inline-flex items-center justify-center tabular-nums ${btnCls}`}
+                  title={`Patch #${c.card_number.toLocaleString("en-US")}: ${c.repo} (${c.task_id})`}
+                  className={`shrink-0 h-[22px] w-[24px] rounded-[4px] border font-mono text-[10.5px] inline-flex items-center justify-center tabular-nums ${btnCls}`}
                 >
-                  {c.card_number}
+                  {c.card_number.toLocaleString("en-US")}
                 </button>
               );
             })}
@@ -316,9 +409,9 @@ export const PatchJudgeWorkbench: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setFilterDisagreements(false)}
-                className="ml-2 rounded-[4px] border border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--ink)]"
+                className="shrink-0 ml-2 rounded-[4px] border border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--ink)]"
               >
-                Show all 40
+                Show all {judgeDeck.deck_size.toLocaleString("en-US")}
               </button>
             )}
           </div>
@@ -327,22 +420,28 @@ export const PatchJudgeWorkbench: React.FC = () => {
           <div className="border-b border-[var(--line)] bg-[var(--surface-1)] px-3.5 py-2.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11.5px]">
-                <a
-                  href={card.github_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
-                >
-                  <span>{card.repo}</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+                {safeGithubUrl ? (
+                  <a
+                    href={safeGithubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+                  >
+                    <span>{card.repo}</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center font-semibold text-[var(--ink)]">
+                    {card.repo}
+                  </span>
+                )}
                 <span className="text-[var(--ink-disabled)]">/</span>
                 <span className="text-[var(--ink-secondary)]">{card.task_id}</span>
                 <span className="rounded-[4px] border border-[var(--line)] bg-[var(--surface-2)] px-1.5 py-0.5 text-[10.5px] text-[var(--ink-muted)]">
                   {card.spdx_license}
                 </span>
                 <span className="text-[var(--ink-muted)] tabular-nums">
-                  {card.patch_bytes.toLocaleString()} B diff
+                  {card.patch_bytes.toLocaleString("en-US")} B diff
                 </span>
               </div>
 
@@ -413,313 +512,379 @@ export const PatchJudgeWorkbench: React.FC = () => {
           {/* Unified Candidate Patch Diff */}
           <div className="flex-1 bg-[var(--editor)]">
             <div className="sticky top-0 z-10 border-b border-[var(--line-subtle)] bg-[var(--surface-2)] px-3.5 py-1.5 flex items-center justify-between font-mono text-[11px] text-[var(--ink-muted)]">
-              <span>Candidate Unified Git Diff ({card.patch_bytes.toLocaleString()} bytes)</span>
+              <span>
+                Candidate Unified Git Diff ({card.patch_bytes.toLocaleString("en-US")} bytes)
+              </span>
               <span>{card.row_id}</span>
             </div>
             {diffLines.length > 0 ? (
               <DiffLinesBlock lines={diffLines} />
             ) : (
               <div className="p-6 font-mono text-[12px] text-[var(--ink-muted)]">
-                [Non-empty {card.patch_bytes.toLocaleString()}-byte unified diff submitted on {card.repo}]
+                [Diff unavailable — prediction locked until candidate unified diff is loaded for{" "}
+                {card.repo}]
               </div>
             )}
           </div>
         </div>
 
         {/* Right Column (340px): Verdict Inspector */}
-        <aside className="run-content bg-[var(--surface-1)] p-3.5 space-y-3.5 flex flex-col justify-between">
-          <div className="space-y-3.5">
-            {/* Completion Banner when all 40 patches played */}
-            {playedStats.played === judgeDeck.deck_size && (
-              <div className="rounded-[8px] border border-[var(--accent)]/50 bg-[var(--surface-2)] p-3 space-y-2">
-                <div className="font-semibold text-[13px] text-[var(--ink)]">
-                  All {judgeDeck.deck_size} patches reviewed
-                </div>
-                <div className="grid grid-cols-2 gap-2 font-mono text-[11.5px] tabular-nums">
-                  <div>
-                    <div className="text-[var(--ink-muted)]">You</div>
-                    <div className="text-[14px] font-semibold text-[var(--accent)]">
-                      {playedStats.yourCorrect} / {judgeDeck.deck_size}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[var(--ink-muted)]">Patch Judge (1/3)</div>
-                    <div className="text-[14px] font-semibold text-[var(--ink)]">
-                      {playedStats.judgePriorCorrect} / {judgeDeck.deck_size}
-                    </div>
+        <aside
+          ref={inspectorRef}
+          className="judge-inspector run-content flex flex-col justify-start gap-3.5 bg-[var(--surface-1)] p-3.5"
+        >
+          {/* Completion Banner when all 40 patches played */}
+          {playedStats.played === judgeDeck.deck_size && (
+            <div className="rounded-[8px] border border-[var(--accent)]/50 bg-[var(--surface-2)] p-3 space-y-2">
+              <div className="font-semibold text-[13px] text-[var(--ink)]">
+                All {judgeDeck.deck_size.toLocaleString("en-US")} patches reviewed
+              </div>
+              <div className="grid grid-cols-2 gap-2 font-mono text-[11.5px] tabular-nums">
+                <div>
+                  <div className="text-[var(--ink-muted)]">You</div>
+                  <div className="text-[14px] font-semibold text-[var(--accent)]">
+                    {playedStats.yourCorrect.toLocaleString("en-US")} /{" "}
+                    {judgeDeck.deck_size.toLocaleString("en-US")}
                   </div>
                 </div>
-                <div className="text-[11.5px] text-[var(--ink-secondary)] space-y-0.5 font-mono tabular-nums">
-                  <div>You caught: {playedStats.youCaughtJudgeMistakes} model mistakes</div>
-                  <div>You missed: {playedStats.youMissedPassingRepairs} passing repairs</div>
+                <div>
+                  <div className="text-[var(--ink-muted)]">Judge (1/3 prior)</div>
+                  <div className="text-[14px] font-semibold text-[var(--ink)]">
+                    {playedStats.judgePriorCorrect.toLocaleString("en-US")} /{" "}
+                    {judgeDeck.deck_size.toLocaleString("en-US")}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 pt-1">
-                  {disagreementIndices.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFilterDisagreements(true);
-                        setCardIndex(disagreementIndices[0] ?? 0);
-                      }}
-                      className="h-[28px] flex-1 rounded-[6px] border border-[var(--line)] bg-[var(--surface-3)] px-2 text-[11.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)]"
-                    >
-                      Disagreements ({disagreementIndices.length})
-                    </button>
-                  )}
+              </div>
+              <div className="text-[11.5px] text-[var(--ink-secondary)] space-y-0.5 font-mono tabular-nums">
+                <div>
+                  Judge mistakes caught:{" "}
+                  {playedStats.youCaughtJudgeMistakes.toLocaleString("en-US")}
+                </div>
+                <div>
+                  Passing repairs missed:{" "}
+                  {playedStats.youMissedPassingRepairs.toLocaleString("en-US")}
+                </div>
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                {disagreementIndices.length > 0 && (
                   <button
                     type="button"
-                    onClick={handleReset}
-                    className="h-[28px] flex-1 rounded-[6px] bg-[var(--accent)] px-2 text-[11.5px] font-semibold text-[var(--canvas)] hover:bg-[var(--accent-hover)]"
+                    onClick={() => {
+                      setFilterDisagreements(true);
+                      setCardIndex(disagreementIndices[0] ?? 0);
+                    }}
+                    className="h-[28px] flex-1 rounded-[6px] border border-[var(--line)] bg-[var(--surface-3)] px-2 text-[11.5px] font-medium text-[var(--ink)] hover:border-[var(--accent)] tabular-nums"
                   >
-                    Play again
+                    Disagreements ({disagreementIndices.length.toLocaleString("en-US")})
                   </button>
-                </div>
-              </div>
-            )}
-
-            {/* Prediction Section */}
-            <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] p-3 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-                  Your Verdict
-                </span>
-                <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-                  {isRevealed ? "Locked" : "Keys: A / R"}
-                </span>
-              </div>
-
-              <div className="text-[13px] font-medium text-[var(--ink)]">
-                Will this patch pass sealed Container B pytest?
-              </div>
-
-              <div className="space-y-2">
+                )}
                 <button
                   type="button"
-                  disabled={isRevealed}
-                  onClick={() => handlePredict(true)}
-                  className={`w-full h-[36px] px-3 rounded-[6px] border font-mono text-[12px] font-semibold flex items-center justify-between ${
-                    isRevealed
-                      ? userGuess === true
-                        ? "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--emerald)]"
-                        : "border-[var(--line-subtle)] bg-[var(--surface-1)] text-[var(--ink-disabled)] opacity-55"
-                      : "border-[var(--emerald)]/45 bg-[var(--emerald-soft)] text-[var(--emerald)] hover:border-[var(--emerald)]"
-                  }`}
+                  onClick={handleReset}
+                  className="h-[28px] flex-1 rounded-[6px] bg-[var(--accent)] px-2 text-[11.5px] font-semibold text-[var(--canvas)] hover:bg-[var(--accent-hover)]"
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <kbd className="rounded-[4px] border border-current/30 px-1.5 py-0.2 text-[10.5px]">
-                      A
-                    </kbd>
-                    <span>SHIP PATCH</span>
-                  </span>
-                  <span className="text-[11px] font-normal opacity-90">Predict Pass</span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={isRevealed}
-                  onClick={() => handlePredict(false)}
-                  className={`w-full h-[36px] px-3 rounded-[6px] border font-mono text-[12px] font-semibold flex items-center justify-between ${
-                    isRevealed
-                      ? userGuess === false
-                        ? "border-[var(--rose)] bg-[var(--rose-soft)] text-[var(--rose)]"
-                        : "border-[var(--line-subtle)] bg-[var(--surface-1)] text-[var(--ink-disabled)] opacity-55"
-                      : "border-[var(--rose)]/45 bg-[var(--rose-soft)] text-[var(--rose)] hover:border-[var(--rose)]"
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <kbd className="rounded-[4px] border border-current/30 px-1.5 py-0.2 text-[10.5px]">
-                      R
-                    </kbd>
-                    <span>REJECT PATCH</span>
-                  </span>
-                  <span className="text-[11px] font-normal opacity-90">Predict Fail</span>
+                  Play again
                 </button>
               </div>
             </div>
+          )}
 
-            {/* Instant Reveal OR Locked Judge State */}
-            {!isRevealed ? (
-              <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] p-3.5 space-y-1.5">
-                <div className="flex items-center gap-2 font-mono text-[11.5px] font-semibold text-[var(--ink-secondary)]">
-                  <Lock className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
-                  <span>1-Token Patch Judge Locked</span>
-                </div>
-                <p className="m-0 text-[12px] text-[var(--ink-muted)] leading-[18px]">
-                  Commit your prediction (<kbd className="font-mono text-[var(--ink)]">A</kbd> or{" "}
-                  <kbd className="font-mono text-[var(--ink)]">R</kbd>) to reveal sealed pytest ground truth and{" "}
-                  <code className="font-mono text-[11px]">{meta.third_experiment_verifier_model}</code>&apos;s recorded score.
-                </p>
+          {/* Prediction Section */}
+          <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] p-3 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Your Verdict
+              </span>
+              <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                {isRevealed ? "Locked" : "Keys: A / R"}
+              </span>
+            </div>
+
+            <div className="text-[13px] font-medium text-[var(--ink)]">
+              Will this patch pass sealed pytest?
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={isRevealed || !hasPatchDiff}
+                onClick={() => handlePredict(true)}
+                title="Predict Pass — Ship patch (Key A)"
+                className={`h-[36px] px-2.5 rounded-[6px] border font-mono text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 disabled:cursor-not-allowed ${
+                  isRevealed
+                    ? userGuess === true
+                      ? "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                      : "border-[var(--line-subtle)] bg-[var(--surface-1)] text-[var(--ink-disabled)] opacity-55"
+                    : !hasPatchDiff
+                    ? "border-[var(--line-subtle)] bg-[var(--surface-1)] text-[var(--ink-disabled)] opacity-45"
+                    : "border-[var(--emerald)]/45 bg-[var(--emerald-soft)] text-[var(--emerald)] hover:border-[var(--emerald)]"
+                }`}
+              >
+                <kbd className="rounded-[4px] border border-current/30 px-1.5 py-0.5 text-[10.5px]">
+                  A
+                </kbd>
+                <span aria-hidden="true">·</span>
+                <span>Ship</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isRevealed || !hasPatchDiff}
+                onClick={() => handlePredict(false)}
+                title="Predict Fail — Reject patch (Key R)"
+                className={`h-[36px] px-2.5 rounded-[6px] border font-mono text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 disabled:cursor-not-allowed ${
+                  isRevealed
+                    ? userGuess === false
+                      ? "border-[var(--rose)] bg-[var(--rose-soft)] text-[var(--rose)]"
+                      : "border-[var(--line-subtle)] bg-[var(--surface-1)] text-[var(--ink-disabled)] opacity-55"
+                    : !hasPatchDiff
+                    ? "border-[var(--line-subtle)] bg-[var(--surface-1)] text-[var(--ink-disabled)] opacity-45"
+                    : "border-[var(--rose)]/45 bg-[var(--rose-soft)] text-[var(--rose)] hover:border-[var(--rose)]"
+                }`}
+              >
+                <kbd className="rounded-[4px] border border-current/30 px-1.5 py-0.5 text-[10.5px]">
+                  R
+                </kbd>
+                <span aria-hidden="true">·</span>
+                <span>Reject</span>
+              </button>
+            </div>
+
+            <div className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
+              Target: beat the recorded judge&apos;s{" "}
+              <span className="font-semibold text-[var(--ink-secondary)]">
+                {sb.trained_judge_at_train_prior.correct.toLocaleString("en-US")}/
+                {sb.trained_judge_at_train_prior.total.toLocaleString("en-US")}
+              </span>
+            </div>
+          </div>
+
+          {/* Instant Reveal OR Pre-Prediction Prompt */}
+          {!isRevealed ? (
+            <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] p-3 space-y-1.5">
+              <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[var(--ink)]">
+                <Lock className="h-3.5 w-3.5 text-[var(--ink-muted)] shrink-0" />
+                <span>Predict first. Then compare.</span>
               </div>
-            ) : (
-              <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] p-3 space-y-3">
-                {/* Human vs Ground Truth */}
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--line-subtle)] pb-2.5">
-                  <div className="flex items-center gap-1.5 font-mono text-[12.5px] font-semibold">
-                    {userRight ? (
-                      <>
-                        <CheckCircle2 className="h-4 w-4 text-[var(--emerald)] shrink-0" />
-                        <span className="text-[var(--emerald)]">✓ Correct</span>
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="h-4 w-4 text-[var(--rose)] shrink-0" />
-                        <span className="text-[var(--rose)]">× Incorrect</span>
-                      </>
-                    )}
-                  </div>
-
-                  <span
-                    className={`rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-semibold ${
-                      card.resolved
-                        ? "border-[var(--emerald)]/40 bg-[var(--emerald-soft)] text-[var(--emerald)]"
-                        : "border-[var(--rose)]/40 bg-[var(--rose-soft)] text-[var(--rose)]"
-                    }`}
-                  >
-                    Pytest: {card.resolved ? "PASSED" : "FAILED"}
-                  </span>
-                </div>
-
-                {/* False-Positive Self-Check Alert */}
-                {card.check_signal === "passed" && !card.resolved && (
-                  <div className="rounded-[6px] border border-[var(--amber)]/40 bg-[var(--amber-soft)] p-2 font-mono text-[11px] text-[var(--amber)] flex items-start gap-1.5 leading-[16px]">
-                    <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                    <span>
-                      False-positive self-check: agent&apos;s check reported passed, but sealed pytest FAILED ({deckFalsePositiveChecks}/40 cards).
-                    </span>
-                  </div>
-                )}
-
-                {/* Trained Patch Judge Recorded Score & Thresholds */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between font-mono text-[11.5px] tabular-nums">
-                    <span className="text-[var(--ink-secondary)]">Judge 1-tok P(&quot;pass&quot;)</span>
-                    <strong className="text-[var(--ink)]">
-                      {card.trained_judge_p_pass.toFixed(4)} ({pPassPct.toFixed(1)}%)
-                    </strong>
-                  </div>
-
-                  <div className="relative h-2.5 rounded-[4px] bg-[var(--editor)] border border-[var(--line-subtle)] overflow-hidden">
-                    <div
-                      className={`h-full ${
-                        card.trained_judge_verdict_train_prior
-                          ? "bg-[var(--emerald)]"
-                          : "bg-[var(--accent)]"
-                      }`}
-                      style={{ width: `${Math.max(2, Math.min(100, pPassPct))}%` }}
-                    />
-                    <div
-                      className="absolute top-0 bottom-0 w-[2px] bg-[var(--amber)]"
-                      style={{ left: `${priorThreshPct}%` }}
-                      title="1/3 training-prior threshold (0.3333)"
-                    />
-                    <div
-                      className="absolute top-0 bottom-0 w-[1px] bg-[var(--ink-muted)]"
-                      style={{ left: "50%" }}
-                      title="Raw 0.50 threshold"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-1.5 pt-0.5 font-mono text-[11px] tabular-nums">
-                    <div className="rounded-[4px] border border-[var(--line-subtle)] bg-[var(--surface-1)] px-2 py-1">
-                      <div className="text-[var(--ink-muted)] text-[10px]">@ 1/3 Train Prior</div>
-                      <div
-                        className={
-                          judgeRightAtPrior ? "text-[var(--emerald)] font-semibold" : "text-[var(--rose)] font-semibold"
-                        }
-                      >
-                        {card.trained_judge_verdict_train_prior ? "SHIP" : "REJECT"} (
-                        {judgeRightAtPrior ? "Right" : "Wrong"})
-                      </div>
-                    </div>
-                    <div className="rounded-[4px] border border-[var(--line-subtle)] bg-[var(--surface-1)] px-2 py-1">
-                      <div className="text-[var(--ink-muted)] text-[10px]">@ 0.50 Raw</div>
-                      <div
-                        className={
-                          card.trained_judge_verdict_0p5 === card.resolved
-                            ? "text-[var(--emerald)] font-semibold"
-                            : "text-[var(--rose)] font-semibold"
-                        }
-                      >
-                        {card.trained_judge_verdict_0p5 ? "SHIP" : "REJECT"} (
-                        {card.trained_judge_verdict_0p5 === card.resolved ? "Right" : "Wrong"})
-                      </div>
-                    </div>
-                  </div>
-
-                  {userRight && !judgeRightAtPrior && (
-                    <div className="font-mono text-[11px] text-[var(--emerald)]">
-                      You were right. The Patch Judge missed this case.
-                    </div>
+              <p className="m-0 text-[12px] text-[var(--ink-secondary)] leading-[18px]">
+                Commit <kbd className="font-mono text-[var(--ink)]">A</kbd> or{" "}
+                <kbd className="font-mono text-[var(--ink)]">R</kbd> to reveal the sealed pytest
+                outcome and our 1-token Patch Judge&apos;s recorded score.
+              </p>
+              <div
+                className="pt-0.5 font-mono text-[10.5px] text-[var(--ink-muted)] truncate"
+                title={meta.third_experiment_verifier_model}
+              >
+                {meta.third_experiment_verifier_model}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] p-3 space-y-3">
+              {/* Human vs Ground Truth */}
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--line-subtle)] pb-2.5">
+                <div className="flex items-center gap-1.5 font-mono text-[12.5px] font-semibold">
+                  {userRight ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4 text-[var(--emerald)] shrink-0" />
+                      <span className="text-[var(--emerald)]">✓ Correct</span>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="h-4 w-4 text-[var(--rose)] shrink-0" />
+                      <span className="text-[var(--rose)]">× Incorrect</span>
+                    </>
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleNextPatch}
-                  className="w-full h-[34px] rounded-[6px] bg-[var(--accent)] px-3 font-mono text-[12px] font-semibold text-[var(--canvas)] hover:bg-[var(--accent-hover)] inline-flex items-center justify-center gap-1.5"
+                <span
+                  className={`rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                    card.resolved
+                      ? "border-[var(--emerald)]/40 bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                      : "border-[var(--rose)]/40 bg-[var(--rose-soft)] text-[var(--rose)]"
+                  }`}
                 >
-                  <span>Next Patch (Enter)</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                  Pytest: {card.resolved ? "PASSED" : "FAILED"}
+                </span>
               </div>
-            )}
-          </div>
 
-          {/* Scoreboard & Base-Rate-Invariant Ranking AUROC Benchmark */}
-          <div className="space-y-2.5 border-t border-[var(--line)] pt-3 pb-10">
-            <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ink-muted)]">
-              40-Deck Binary Verdicts vs Ranking AUROC
+              {/* False-Positive Self-Check Alert */}
+              {card.check_signal === "passed" && !card.resolved && (
+                <div className="rounded-[6px] border border-[var(--amber)]/40 bg-[var(--amber-soft)] p-2 font-mono text-[11px] text-[var(--amber)] flex items-start gap-1.5 leading-[16px]">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                  <span>
+                    False-positive self-check: agent&apos;s check reported passed, but sealed
+                    pytest FAILED ({deckFalsePositiveChecks.toLocaleString("en-US")}/
+                    {judgeDeck.deck_size.toLocaleString("en-US")} cards).
+                  </span>
+                </div>
+              )}
+
+              {/* Trained Patch Judge Recorded Score & Thresholds */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between font-mono text-[11.5px] tabular-nums">
+                  <span className="text-[var(--ink-secondary)]">Judge 1-tok P(&quot;pass&quot;)</span>
+                  <strong className="text-[var(--ink)]">
+                    {card.trained_judge_p_pass.toFixed(4)} ({pPassPct.toFixed(1)}%)
+                  </strong>
+                </div>
+
+                <div className="relative h-2.5 rounded-[4px] bg-[var(--editor)] border border-[var(--line-subtle)] overflow-hidden">
+                  <div
+                    className={`h-full ${
+                      card.trained_judge_verdict_train_prior
+                        ? "bg-[var(--emerald)]"
+                        : "bg-[var(--accent)]"
+                    }`}
+                    style={{ width: `${Math.max(0, Math.min(100, pPassPct))}%` }}
+                  />
+                  <div
+                    className="absolute top-0 bottom-0 w-[2px] bg-[var(--amber)]"
+                    style={{ left: `${priorThreshPct}%` }}
+                    title="1/3 training-prior threshold (0.3333)"
+                  />
+                  <div
+                    className="absolute top-0 bottom-0 w-[1px] bg-[var(--ink-muted)]"
+                    style={{ left: "50%" }}
+                    title="Raw 0.50 threshold"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 pt-0.5 font-mono text-[11px] tabular-nums">
+                  <div className="rounded-[4px] border border-[var(--line-subtle)] bg-[var(--surface-1)] px-2 py-1">
+                    <div className="text-[var(--ink-muted)] text-[10px]">@ 1/3 Train Prior</div>
+                    <div
+                      className={
+                        judgeRightAtPrior
+                          ? "text-[var(--emerald)] font-semibold"
+                          : "text-[var(--rose)] font-semibold"
+                      }
+                    >
+                      {card.trained_judge_verdict_train_prior ? "SHIP" : "REJECT"} (
+                      {judgeRightAtPrior ? "Right" : "Wrong"})
+                    </div>
+                  </div>
+                  <div className="rounded-[4px] border border-[var(--line-subtle)] bg-[var(--surface-1)] px-2 py-1">
+                    <div className="text-[var(--ink-muted)] text-[10px]">@ 0.50 Raw</div>
+                    <div
+                      className={
+                        card.trained_judge_verdict_0p5 === card.resolved
+                          ? "text-[var(--emerald)] font-semibold"
+                          : "text-[var(--rose)] font-semibold"
+                      }
+                    >
+                      {card.trained_judge_verdict_0p5 ? "SHIP" : "REJECT"} (
+                      {card.trained_judge_verdict_0p5 === card.resolved ? "Right" : "Wrong"})
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className="font-mono text-[10.5px] text-[var(--ink-muted)] truncate"
+                  title={meta.third_experiment_verifier_model}
+                >
+                  {meta.third_experiment_verifier_model}
+                </div>
+
+                {userRight && !judgeRightAtPrior && (
+                  <div className="font-mono text-[11px] text-[var(--emerald)]">
+                    You were right. The Patch Judge missed this case.
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleNextPatch}
+                className="w-full h-[34px] rounded-[6px] bg-[var(--accent)] px-3 font-mono text-[12px] font-semibold text-[var(--canvas)] hover:bg-[var(--accent-hover)] inline-flex items-center justify-center gap-1.5"
+              >
+                <span>Next Patch (Enter)</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
+          )}
 
+          {/* Card 1: YOUR ROUND (Played-card tally strictly separated from full-deck benchmarks) */}
+          <div className="space-y-1.5 border-t border-[var(--line)] pt-3">
+            <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Your Round
+            </div>
             <div className="divide-y divide-[var(--line-subtle)] rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] font-mono text-[11px] tabular-nums">
               <div className="flex items-center justify-between px-2.5 py-1.5">
-                <span className="text-[var(--ink)] font-semibold">You (played)</span>
-                <span className="text-[var(--accent)] font-semibold">
-                  {playedStats.yourCorrect}/{playedStats.played}
-                </span>
+                <span className="text-[var(--ink)] font-semibold">You</span>
+                <span className="text-[var(--accent)] font-semibold">{formattedYouPlayed}</span>
               </div>
               <div className="flex items-center justify-between px-2.5 py-1.5">
-                <span className="text-[var(--ink-secondary)]">Judge @ 1/3 prior</span>
-                <span className="text-[var(--ink)]">
-                  {playedStats.played > 0
-                    ? `${playedStats.judgePriorCorrect}/${playedStats.played} · `
-                    : ""}
-                  {sb.trained_judge_at_train_prior.correct}/{sb.trained_judge_at_train_prior.total}
-                </span>
-              </div>
-              <div className="flex items-center justify-between px-2.5 py-1.5">
-                <span className="text-[var(--ink-secondary)]">Judge @ 0.50 raw</span>
                 <span className="text-[var(--ink-secondary)]">
-                  {playedStats.played > 0
-                    ? `${playedStats.judge05Correct}/${playedStats.played} · `
-                    : ""}
-                  {sb.trained_judge_at_0p5.correct}/{sb.trained_judge_at_0p5.total}
+                  {playedStats.played === 0 ? "Judge" : "Judge (1/3 prior)"}
+                </span>
+                <span className="text-[var(--ink)]">{formattedJudgePlayed}</span>
+              </div>
+              {playedStats.played > 0 && (
+                <div className="flex items-center justify-between px-2.5 py-1.5">
+                  <span className="text-[var(--ink-secondary)]">Judge mistakes caught</span>
+                  <span
+                    className={
+                      playedStats.youCaughtJudgeMistakes > 0
+                        ? "text-[var(--emerald)] font-semibold"
+                        : "text-[var(--ink-secondary)]"
+                    }
+                  >
+                    {playedStats.youCaughtJudgeMistakes.toLocaleString("en-US")}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Card 2: FULL BALANCED DECK (40 DIFFS) */}
+          <div className="space-y-1.5">
+            <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Full Balanced Deck ({judgeDeck.deck_size.toLocaleString("en-US")} Diffs)
+            </div>
+            <div className="divide-y divide-[var(--line-subtle)] rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] font-mono text-[11px] tabular-nums">
+              <div className="flex items-center justify-between px-2.5 py-1.5">
+                <span className="text-[var(--ink-secondary)]">Judge · Train-prior</span>
+                <span className="text-[var(--ink)] font-semibold">
+                  {sb.trained_judge_at_train_prior.correct.toLocaleString("en-US")}/
+                  {sb.trained_judge_at_train_prior.total.toLocaleString("en-US")}
+                </span>
+              </div>
+              <div className="flex items-center justify-between px-2.5 py-1.5">
+                <span className="text-[var(--ink-secondary)]">Judge · Raw 0.50</span>
+                <span className="text-[var(--ink-secondary)]">
+                  {sb.trained_judge_at_0p5.correct.toLocaleString("en-US")}/
+                  {sb.trained_judge_at_0p5.total.toLocaleString("en-US")}
                 </span>
               </div>
               <div className="flex items-center justify-between px-2.5 py-1.5">
                 <span className="text-[var(--ink-muted)]">Agent self-check</span>
                 <span className="text-[var(--ink-muted)]">
-                  {sb.agent_own_check_signal.correct}/{sb.agent_own_check_signal.total}
+                  {sb.agent_own_check_signal.correct.toLocaleString("en-US")}/
+                  {sb.agent_own_check_signal.total.toLocaleString("en-US")}
                 </span>
               </div>
-              <div className="flex items-center justify-between px-2.5 py-1.5">
-                <span className="text-[var(--ink-muted)]">Plain Gemma top-1</span>
-                <span className="text-[var(--amber)]">
-                  {sb.plain_gemma.valid_binary_top1_count}/{sb.plain_gemma.total} valid
+              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
+                <span className="text-[var(--ink-muted)] shrink-0">Plain Gemma</span>
+                <span className="text-[var(--amber)] text-right">
+                  {sb.plain_gemma.valid_binary_top1_count.toLocaleString("en-US")}/
+                  {sb.plain_gemma.total.toLocaleString("en-US")} valid verdict tokens
                 </span>
               </div>
             </div>
+          </div>
 
-            {/* Explicit Ranking AUROC Box (never misrepresented as % accuracy) */}
-            <div className="rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] p-2.5 space-y-1.5 font-mono text-[11px] tabular-nums">
-              <div className="flex items-center justify-between text-[10.5px] text-[var(--ink-muted)]">
-                <span>Held-Out Ranking AUROC (not % accuracy)</span>
-                <span>0–1 scale</span>
-              </div>
-
+          {/* Card 3: HELD-OUT RANKING · AUROC (explicitly 0–1 scale, never % accuracy) */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-wider text-[var(--ink-muted)]">
+              <span className="uppercase">Held-Out Ranking · AUROC</span>
+              <span>0–1 scale (not % accuracy)</span>
+            </div>
+            <div className="rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] p-2.5 space-y-2 font-mono text-[11px] tabular-nums">
               <div className="space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-[var(--ink-secondary)]">val_200repos (n={v200.trained_metrics.n})</span>
+                  <span className="text-[var(--ink-secondary)]">
+                    val_200repos (n={v200.trained_metrics.n.toLocaleString("en-US")})
+                  </span>
                   <span className="text-[var(--emerald)] font-semibold">
                     {v200.plain_metrics.auroc.toFixed(4)} → {v200.trained_metrics.auroc.toFixed(4)}
                   </span>
@@ -735,7 +900,9 @@ export const PatchJudgeWorkbench: React.FC = () => {
 
               <div className="space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-[var(--ink-secondary)]">external124 (n={ext744.trained_metrics_all744.n})</span>
+                  <span className="text-[var(--ink-secondary)]">
+                    external124 (n={ext744.trained_metrics_all744.n.toLocaleString("en-US")})
+                  </span>
                   <span className="text-[var(--emerald)] font-semibold">
                     {ext744.plain_metrics_all744.auroc.toFixed(4)} →{" "}
                     {ext744.trained_metrics_all744.auroc.toFixed(4)}

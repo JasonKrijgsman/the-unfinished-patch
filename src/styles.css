@@ -134,6 +134,9 @@
   --control-height: 32px;
   --row-height: 32px;
 
+  --lovable-safe-right: 208px;
+  --lovable-safe-bottom: 56px;
+
   /* ─── Type ──────────────────────────────────────── */
   --font-ui: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -230,7 +233,7 @@
   .debugger-viewport {
     height: calc(100dvh - 52px);
     display: grid;
-    grid-template-rows: 64px minmax(0, 1fr) 96px 36px;
+    grid-template-rows: minmax(64px, auto) minmax(0, 1fr) minmax(96px, auto) minmax(36px, auto);
     min-width: 0;
     min-height: 0;
     overflow: hidden;
@@ -256,6 +259,44 @@
   .run-pane + .run-pane {
     border-left: 1px solid var(--line);
   }
+
+  .debugger-bridge {
+    min-height: 36px;
+    padding-left: 16px;
+    padding-right: var(--lovable-safe-right);
+    flex-wrap: nowrap;
+  }
+
+  .debugger-bridge > :first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .debugger-bridge > :last-child {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 640px) {
+  .debugger-viewport {
+    height: auto;
+    min-height: calc(100dvh - 52px);
+    grid-template-rows: auto minmax(320px, 1fr) auto auto;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 1023px) {
+  .debugger-bridge {
+    padding: 8px 12px;
+    padding-bottom: var(--lovable-safe-bottom);
+  }
+}
+
+.judge-inspector {
+  padding-bottom: var(--lovable-safe-bottom);
 }
 
 .run-content {
@@ -317,6 +358,14 @@
 * {
   scrollbar-width: thin;
   scrollbar-color: #2B323D transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

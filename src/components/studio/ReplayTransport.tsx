@@ -4,14 +4,30 @@ import type { ReplayEpisode, ReplayModelTrace, ReplayStep } from "@/types/data";
 import type { PlaybackSpeed } from "./StudioContext";
 import "./ReplayTransport.css";
 
+export function isFirstReferenceFileRead(
+  trace: ReplayModelTrace,
+  step: ReplayStep | undefined
+): boolean {
+  if (!step) return false;
+  return (
+    step.tool_name === "read_file" &&
+    Boolean(step.touched_reference_file) &&
+    trace.first_reference_file_read_call != null &&
+    step.tool_call_number === trace.first_reference_file_read_call
+  );
+}
+
 interface ReplayTransportProps {
   episode: ReplayEpisode;
   frameIndex: number;
   maxFrames: number;
   isPlaying: boolean;
   speed: PlaybackSpeed;
-  targetFrameIndex: number;
-  divergenceFrameIndex: number;
+  targetFrameIndex: number | null;
+  targetCallNumber: number | null;
+  divergenceFrameIndex: number | null;
+  divergenceLabel: string;
+  divergenceTitle: string;
   onSeek: (frame: number) => void;
   onTogglePlay: () => void;
   onRestart: () => void;
@@ -34,9 +50,9 @@ function getTimelineGlyph(
 } {
   if (!step) {
     return {
-      glyph: "·",
+      glyph: "",
       toneClass: "replay-node-btn--idle",
-      label: `${trace.model_label}: episode already complete (${trace.tool_calls} tool calls)`,
+      label: `${trace.model_label}: episode already complete (${trace.tool_calls.toLocaleString("en-US")} tool calls)`,
     };
   }
 
@@ -46,49 +62,49 @@ function getTimelineGlyph(
       return {
         glyph: "✓",
         toneClass: "replay-node-btn--pass",
-        label: `Turn ${step.turn_index} · Final outcome: PASSED sealed pytest (${trace.patch_bytes} B)`,
+        label: `Turn ${step.turn_index} · Final outcome: PASSED sealed pytest (${trace.patch_bytes.toLocaleString("en-US")} B)`,
       };
     }
-    if (trace.outcome === "no_patch") {
+    if (trace.patch_bytes === 0 || trace.outcome === "no_patch") {
       return {
         glyph: "■",
         toneClass: "replay-node-btn--exhausted",
-        label: `Turn ${step.turn_index} · Budget exhausted without patch (0 B)`,
+        label: `Turn ${step.turn_index} · Empty patch · 0 B submitted`,
       };
     }
     return {
       glyph: "×",
       toneClass: "replay-node-btn--fail",
-      label: `Turn ${step.turn_index} · Final outcome: FAILED sealed pytest (${trace.patch_bytes} B)`,
+      label: `Turn ${step.turn_index} · Final outcome: FAILED sealed pytest (${trace.patch_bytes.toLocaleString("en-US")} B)`,
     };
   }
 
   if (step.tool_name === "edit_file" || step.tool_name === "write_file") {
     return {
-      glyph: "▰",
+      glyph: "✎",
       toneClass: "replay-node-btn--edit",
-      label: `Turn ${step.turn_index} (Call ${step.tool_call_number}) · ${step.action_summary}`,
+      label: `Turn ${step.turn_index} (Call ${step.tool_call_number}) · Recorded edit: ${step.action_summary}`,
     };
   }
 
-  if (step.touched_reference_file && step.tool_name === "read_file") {
+  if (isFirstReferenceFileRead(trace, step)) {
     return {
       glyph: "◆",
       toneClass: "replay-node-btn--located",
-      label: `Turn ${step.turn_index} (Call ${step.tool_call_number}) · Target file read: ${step.target}`,
+      label: `Turn ${step.turn_index} (Call ${step.tool_call_number}) · First target file read: ${step.target}`,
     };
   }
 
   if (step.tool_name === "read_file") {
     return {
-      glyph: "●",
+      glyph: "·",
       toneClass: "replay-node-btn--read",
       label: `Turn ${step.turn_index} (Call ${step.tool_call_number}) · ${step.action_summary}`,
     };
   }
 
   return {
-    glyph: "•",
+    glyph: "●",
     toneClass: "replay-node-btn--cmd",
     label: `Turn ${step.turn_index} (Call ${step.tool_call_number}) · ${step.action_summary}`,
   };
@@ -101,7 +117,10 @@ export const ReplayTransport: React.FC<ReplayTransportProps> = ({
   isPlaying,
   speed,
   targetFrameIndex,
+  targetCallNumber,
   divergenceFrameIndex,
+  divergenceLabel,
+  divergenceTitle,
   onSeek,
   onTogglePlay,
   onRestart,
@@ -123,9 +142,13 @@ export const ReplayTransport: React.FC<ReplayTransportProps> = ({
   const plainRefCall = episode.plain_gemma.first_reference_file_read_call;
   const plainCalls = episode.plain_gemma.tool_calls;
   const showEmptyStallCallout =
-    episode.category_key === "wcmax_only_win" &&
+    episode.plain_gemma.patch_bytes === 0 &&
+    !episode.plain_gemma.resolved &&
     plainRefCall !== null &&
     plainCalls > plainRefCall;
+
+  const isAtFinalFrame = frameIndex >= maxFrames - 1;
+  const playButtonText = isPlaying ? "Pause" : isAtFinalFrame ? "Replay" : "Play";
 
   return (
     <section
@@ -152,7 +175,10 @@ export const ReplayTransport: React.FC<ReplayTransportProps> = ({
                 <button
                   key={`a-${idx}`}
                   type="button"
-                  onClick={() => onSeek(idx)}
+                  disabled={!step}
+                  onClick={() => {
+                    if (step) onSeek(idx);
+                  }}
                   title={meta.label}
                   aria-label={`Base model frame ${idx + 1}: ${meta.label}`}
                   className={`replay-node-btn ${meta.toneClass} ${
@@ -184,7 +210,10 @@ export const ReplayTransport: React.FC<ReplayTransportProps> = ({
                 <button
                   key={`b-${idx}`}
                   type="button"
-                  onClick={() => onSeek(idx)}
+                  disabled={!step}
+                  onClick={() => {
+                    if (step) onSeek(idx);
+                  }}
                   title={meta.label}
                   aria-label={`Trained model frame ${idx + 1}: ${meta.label}`}
                   className={`replay-node-btn ${meta.toneClass} ${
@@ -197,6 +226,39 @@ export const ReplayTransport: React.FC<ReplayTransportProps> = ({
             })}
           </div>
         </div>
+      </div>
+
+      {/* Persistent Compact Legend + Optional Empty-Stall Callout */}
+      <div className="replay-legend-row">
+        <span className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-0.5 truncate">
+          <span>
+            <span className="text-[var(--cyan)] font-bold">◆</span> First target read
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span className="text-[var(--emerald)] font-bold">✎</span> Edit
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span className="text-[var(--emerald)] font-bold">✓</span> Pass
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span className="text-[var(--rose)] font-bold">×</span> Fail
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span className="text-[var(--amber)] font-bold">■</span> Empty patch
+          </span>
+        </span>
+
+        {showEmptyStallCallout && plainRefCall !== null && (
+          <span className="shrink-0 text-[var(--amber)] tabular-nums">
+            Base: call {plainRefCall.toLocaleString("en-US")} → call{" "}
+            {plainCalls.toLocaleString("en-US")} (
+            {(plainCalls - plainRefCall).toLocaleString("en-US")} further calls · 0 B patch)
+          </span>
+        )}
       </div>
 
       {/* Transport Controls & Milestone Jumps */}
@@ -228,7 +290,7 @@ export const ReplayTransport: React.FC<ReplayTransportProps> = ({
             type="button"
             onClick={onTogglePlay}
             title="Play or pause synchronized replay (Space)"
-            aria-label={isPlaying ? "Pause replay" : "Play replay"}
+            aria-label={isPlaying ? "Pause replay" : `${playButtonText} synchronized trace`}
             className={`replay-ctrl-btn tabular-nums ${
               isPlaying ? "replay-ctrl-btn--playing" : "replay-ctrl-btn--primary"
             }`}
@@ -241,7 +303,7 @@ export const ReplayTransport: React.FC<ReplayTransportProps> = ({
             ) : (
               <>
                 <Play className="h-3.5 w-3.5 shrink-0" />
-                <span>Replay</span>
+                <span>{playButtonText}</span>
               </>
             )}
           </button>
@@ -266,56 +328,42 @@ export const ReplayTransport: React.FC<ReplayTransportProps> = ({
           >
             {speed}×
           </button>
-
-          {/* Subtle Forensic Legend & Ep 1 Callout */}
-          {showEmptyStallCallout ? (
-            <span className="hidden xl:inline-flex items-center gap-1.5 ml-1.5 rounded-[4px] border border-[var(--amber)]/30 bg-[var(--amber-soft)] px-2 py-0.5 font-mono text-[11px] text-[var(--amber)] tabular-nums">
-              <span>
-                Call {plainRefCall} → Call {plainCalls}: {plainCalls - plainRefCall} further calls · 0 B patch
-              </span>
-            </span>
-          ) : (
-            <span className="hidden xl:inline-flex items-center gap-2.5 ml-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
-              <span>
-                <span className="text-[var(--cyan)]">◆</span> target
-              </span>
-              <span>
-                <span className="text-[var(--emerald)]">▰</span> edit
-              </span>
-              <span>
-                <span className="text-[var(--emerald)]">✓</span> pass
-              </span>
-              <span>
-                <span className="text-[var(--rose)]">×</span> fail
-              </span>
-            </span>
-          )}
         </div>
 
         {/* Right: Milestone Jump Buttons + Frame Counter */}
-        <div className="replay-controls-group">
+        <div className="replay-controls-group flex-wrap justify-end">
           <button
             type="button"
+            disabled={targetFrameIndex === null}
             onClick={onJumpTarget}
-            className={`replay-milestone-btn ${
-              frameIndex === targetFrameIndex ? "replay-milestone-btn--active" : ""
+            className={`replay-milestone-btn tabular-nums ${
+              targetFrameIndex !== null && frameIndex === targetFrameIndex
+                ? "replay-milestone-btn--active"
+                : ""
             }`}
-            title="Seek to the turn where Plain Gemma opens the target reference file"
+            title={
+              targetCallNumber !== null
+                ? `Seek to first reference target read at Call ${targetCallNumber}`
+                : "Target reference file was not read in this recording"
+            }
           >
-            <span className="font-mono text-[var(--cyan)]">◆</span>
-            <span>Jump to Target</span>
+            <span className="font-mono text-[var(--cyan)] font-bold">◆</span>
+            <span>
+              {targetCallNumber !== null
+                ? `Target · Call ${targetCallNumber.toLocaleString("en-US")}`
+                : "Target"}
+            </span>
           </button>
 
           <button
             type="button"
+            disabled={divergenceFrameIndex === null}
             onClick={onJumpDivergence}
-            className={`replay-milestone-btn ${
-              frameIndex === divergenceFrameIndex ? "replay-milestone-btn--active" : ""
-            }`}
-            title="Seek to the repair divergence turn (Key D)"
+            className="replay-milestone-btn tabular-nums border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)] font-semibold"
+            title={divergenceTitle}
           >
-            <span className="font-mono text-[var(--emerald)]">▰</span>
-            <span>Jump to Divergence</span>
+            <span className="font-mono text-[var(--emerald)] font-bold">✎</span>
+            <span>{divergenceLabel}</span>
           </button>
 
           <button
@@ -330,7 +378,11 @@ export const ReplayTransport: React.FC<ReplayTransportProps> = ({
           </button>
 
           <span className="ml-1 font-mono text-[11.5px] text-[var(--ink-muted)] tabular-nums whitespace-nowrap">
-            Turn <strong className="text-[var(--ink)]">{frameIndex + 1}</strong>/{maxFrames}
+            Turn{" "}
+            <strong className="text-[var(--ink)]">
+              {(frameIndex + 1).toLocaleString("en-US")}
+            </strong>
+            /{maxFrames.toLocaleString("en-US")}
           </span>
         </div>
       </div>
