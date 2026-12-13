@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- No backend, login, external AI APIs or analytics: Halo Repair Lab is a static, browser-only research product by owner's requirement.
+- Research content lives only in `src/data/*.json` (replays, challenges, evidence, reproduce), synced from the standalone GitHub repo; never add invented or sample numbers — empty arrays render empty states.
+- Trajectory parsing/judging (located, edited, divergence) lives in `src/lib/trajectory.ts` and is shared by Replay and the Inspector; tests in `src/test/trajectory.test.ts`.
