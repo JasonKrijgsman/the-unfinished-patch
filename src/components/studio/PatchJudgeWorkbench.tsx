@@ -666,7 +666,7 @@ export const PatchJudgeWorkbench: React.FC = () => {
           </div>
 
           {/* Scoreboard & Base-Rate-Invariant Ranking AUROC Benchmark */}
-          <div className="space-y-2.5 border-t border-[var(--line)] pt-3">
+          <div className="space-y-2.5 border-t border-[var(--line)] pt-3 pb-10">
             <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ink-muted)]">
               40-Deck Binary Verdicts vs Ranking AUROC
             </div>

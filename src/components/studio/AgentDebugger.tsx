@@ -937,8 +937,8 @@ export const AgentDebugger: React.FC = () => {
         onJumpFinal={handleJumpFinal}
       />
 
-      {/* Row 4 (36px on lg): Bottom Bridge Bar */}
-      <footer className="min-h-[36px] lg:h-[36px] shrink-0 border-t border-[var(--line)] bg-[var(--canvas)] px-3 lg:px-4 py-1 flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+      {/* Row 4 (36px on lg): Bottom Bridge Bar (lg:pr-44 clears Lovable's fixed bottom-right badge) */}
+      <footer className="min-h-[36px] lg:h-[36px] shrink-0 border-t border-[var(--line)] bg-[var(--canvas)] px-3 lg:pl-4 lg:pr-44 py-1 flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
         <div className="font-mono text-[11px] text-[var(--ink-muted)] truncate">
           Recorded execution · No login · No backend · Keys:{" "}
           <span className="text-[var(--ink-secondary)]">Space</span> play ·{" "}
