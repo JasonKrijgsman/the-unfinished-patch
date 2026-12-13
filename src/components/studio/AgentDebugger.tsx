@@ -443,9 +443,11 @@ const DualAgentPane: React.FC<DualAgentPaneProps> = ({
                           warn
                         </span>
                       )}
-                      <span className="hidden md:inline text-[var(--ink-disabled)] tabular-nums">
-                        {step.elapsed_s.toFixed(1)}s
-                      </span>
+                      {typeof step.elapsed_s === "number" && (
+                        <span className="hidden md:inline text-[var(--ink-disabled)] tabular-nums">
+                          {step.elapsed_s.toFixed(1)}s
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={(e) => void handleCopyAction(e, step)}
